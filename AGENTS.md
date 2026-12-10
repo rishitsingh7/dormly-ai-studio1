@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application structure
+
+- Keep shared navigation and footer in the root route, and content in separate TanStack leaf routes, so every destination has a direct URL.
+- Keep planned feature definitions in a shared browser-safe module, so the home page and feature page preserve the same five-feature scope.
+- Keep login and registration in a shared presentation component with disabled submission until real authentication is connected; never simulate account creation or successful login.
+- Define visual colors and reusable presentation styles in src/styles.css using semantic tokens to keep the interface consistent.
