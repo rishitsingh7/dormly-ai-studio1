@@ -18,8 +18,8 @@ import lounge from "@/assets/lounge.png.asset.json";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
-      "Better hostel living, together",
-      "Meet DORMLY, a thoughtful platform connecting students and wardens for better hostel and PG living.",
+      "Smarter hostel living, simpler everyday management",
+      "One platform connecting students and wardens to manage hostel complaints, laundry, maintenance requests and everyday hostel concerns with ease.",
     ),
   component: Home,
 });
@@ -43,24 +43,31 @@ function Home() {
             <h1 className="hero-title max-w-xl">
               DORMLY.
               <br />
-              Better hostel living,
-              <br />
-              together.
+              Smarter hostel living, simpler everyday management.
             </h1>
             <p className="hero-subtitle mt-5 max-w-[420px]">
-              Bringing students and wardens closer. A simpler way to manage everyday hostel life, so
-              you can focus on what matters.
+              One platform connecting students and wardens to manage hostel complaints, laundry,
+              maintenance requests and everyday hostel concerns with ease.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>
                 <Link to="/register">
-                  Find your place <ArrowUpRight />
+                  Get Started <ArrowUpRight />
                 </Link>
               </Button>
-              <Button variant="hero" size="lg" asChild>
-                <Link to="/how-it-works">
-                  See how it works <ArrowRight />
-                </Link>
+              <Button
+                variant="hero"
+                size="lg"
+                onClick={() =>
+                  document.getElementById("features")?.scrollIntoView({
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      ? "instant"
+                      : "smooth",
+                    block: "start",
+                  })
+                }
+              >
+                Explore Features <ArrowRight />
               </Button>
             </div>
             <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-hero-muted">
@@ -107,13 +114,15 @@ function Home() {
           </div>
         ))}
       </section>
-      <section className="page-container py-16">
+      <section id="features" aria-labelledby="features-heading" className="page-container py-16">
         <div className="mb-9 flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="mb-3 text-[11px] font-bold uppercase tracking-[.16em] text-primary">
               THOUGHTFULLY PLANNED
             </p>
-            <h2 className="section-heading">A better everyday starts here.</h2>
+            <h2 id="features-heading" className="section-heading">
+              A better everyday starts here.
+            </h2>
             <p className="mt-3 text-sm text-muted-foreground">
               Five essentials. One place. Designed around the way you live.
             </p>
