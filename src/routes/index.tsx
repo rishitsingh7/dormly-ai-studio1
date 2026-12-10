@@ -51,7 +51,7 @@ function Home() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" asChild>
-                <Link to="/register">
+                <Link to="/login">
                   Get Started <ArrowUpRight />
                 </Link>
               </Button>
@@ -192,7 +192,7 @@ function Home() {
           <br className="hidden sm:block" /> That’s the community we’re building with DORMLY.
         </p>
         <Button size="lg" asChild>
-          <Link to="/register">
+          <Link to="/login">
             Get started with DORMLY <ArrowUpRight />
           </Link>
         </Button>

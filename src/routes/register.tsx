@@ -5,8 +5,8 @@ export const Route = createFileRoute("/register")({
   validateSearch: roleSearch,
   head: () =>
     pageHead(
-      "Find your place",
-      "Explore student and admin/warden registration for DORMLY. Account creation is not yet available.",
+      "Try the demo accounts",
+      "Explore DORMLY’s preset student and admin/warden demo accounts. This college prototype does not create real accounts.",
     ),
   component: Register,
 });

@@ -35,5 +35,7 @@ use the editor.
 
 - Keep shared navigation and footer in the root route, and content in separate TanStack leaf routes, so every destination has a direct URL.
 - Keep planned feature definitions in a shared browser-safe module, so the home page and feature page preserve the same five-feature scope.
-- Keep login and registration in a shared presentation component with disabled submission until real authentication is connected; never simulate account creation or successful login.
+- Keep login and registration in a shared prototype component; validate only public preset demo accounts and never create real accounts or imply production authentication.
+- Keep demo sessions ephemeral and scoped to each router, with role checks in destination beforeLoad guards; refresh requires a new demo login and no backend or browser persistence is needed.
+- Keep demo destinations limited to role confirmation and logout, not dashboard tools, until dashboard implementation is explicitly requested.
 - Define visual colors and reusable presentation styles in src/styles.css using semantic tokens to keep the interface consistent.

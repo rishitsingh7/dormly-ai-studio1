@@ -2,6 +2,8 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight, Building2, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DemoLogout, useDemoSession } from "@/components/dormly/demo-session";
+import { demoDestination } from "@/lib/demo-auth";
 
 export function Brand() {
   return (
@@ -17,6 +19,7 @@ export function Brand() {
 }
 export function Header() {
   const [open, setOpen] = useState(false);
+  const session = useDemoSession();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
     <header className="border-b border-border bg-background">
@@ -44,14 +47,25 @@ export function Header() {
           ))}
         </nav>
         <div className="hidden items-center gap-5 md:flex">
-          <Button variant="ghost" asChild>
-            <Link to="/login">Log in</Link>
-          </Button>
-          <Button asChild>
-            <Link to="/register">
-              Get started <ArrowUpRight />
-            </Link>
-          </Button>
+          {session ? (
+            <>
+              <Button variant="ghost" asChild>
+                <Link to={demoDestination(session.role)}>My demo</Link>
+              </Button>
+              <DemoLogout />
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" asChild>
+                <Link to="/login">Log in</Link>
+              </Button>
+              <Button asChild>
+                <Link to="/login">
+                  Get started <ArrowUpRight />
+                </Link>
+              </Button>
+            </>
+          )}
         </div>
         <Button
           className="md:hidden"
@@ -74,8 +88,6 @@ export function Header() {
               { to: "/", label: "Home" },
               { to: "/features", label: "Features" },
               { to: "/how-it-works", label: "How it works" },
-              { to: "/login", label: "Log in" },
-              { to: "/register", label: "Get started" },
             ] as const
           ).map((item) => (
             <Link
@@ -87,12 +99,36 @@ export function Header() {
               {item.label}
             </Link>
           ))}
+          {session ? (
+            <>
+              <Link
+                to={demoDestination(session.role)}
+                onClick={() => setOpen(false)}
+                className="text-sm font-medium"
+              >
+                My demo
+              </Link>
+              <div onClick={() => setOpen(false)}>
+                <DemoLogout />
+              </div>
+            </>
+          ) : (
+            <>
+              <Link to="/login" onClick={() => setOpen(false)} className="text-sm font-medium">
+                Log in
+              </Link>
+              <Link to="/login" onClick={() => setOpen(false)} className="text-sm font-medium">
+                Get started
+              </Link>
+            </>
+          )}
         </nav>
       )}
     </header>
   );
 }
 export function Footer() {
+  const session = useDemoSession();
   return (
     <footer className="mt-6 border-t border-border">
       <div className="page-container flex flex-col justify-between gap-6 py-9 sm:flex-row sm:items-center">
@@ -103,7 +139,11 @@ export function Footer() {
         <p className="text-xs text-muted-foreground">© 2026 DORMLY. All rights reserved.</p>
         <div className="flex gap-6 text-xs text-muted-foreground">
           <Link to="/features">Features</Link>
-          <Link to="/login">Log in</Link>
+          {session ? (
+            <Link to={demoDestination(session.role)}>My demo</Link>
+          ) : (
+            <Link to="/login">Log in</Link>
+          )}
         </div>
       </div>
     </footer>
