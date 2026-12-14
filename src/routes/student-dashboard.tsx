@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { DemoDestination } from "@/components/dormly/demo-destination";
+import { StudentLayout } from "@/components/student/layout";
 import { demoAccessDestination } from "@/lib/demo-auth";
 import { pageHead } from "@/lib/dormly";
 export const Route = createFileRoute("/student-dashboard")({
@@ -12,12 +12,11 @@ export const Route = createFileRoute("/student-dashboard")({
   },
   head: () =>
     pageHead(
-      "Student demo destination",
-      "DORMLY student demo login destination. This prototype does not include dashboard features.",
+      "Student workspace",
+      "DORMLY student prototype for complaints, laundry, maintenance requests, and profile information.",
     ),
   component: StudentDestination,
 });
 function StudentDestination() {
-  const { demoSession } = Route.useRouteContext();
-  return <DemoDestination session={demoSession} />;
+  return <StudentLayout />;
 }

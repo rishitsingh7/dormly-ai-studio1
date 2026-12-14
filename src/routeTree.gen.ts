@@ -16,6 +16,13 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as StudentDashboardRouteImport } from './routes/student-dashboard'
+import { Route as StudentDashboardIndexRouteImport } from './routes/student-dashboard.index'
+import { Route as StudentDashboardComplaintsRouteImport } from './routes/student-dashboard.complaints'
+import { Route as StudentDashboardLaundryRouteImport } from './routes/student-dashboard.laundry'
+import { Route as StudentDashboardMaintenanceRouteImport } from './routes/student-dashboard.maintenance'
+import { Route as StudentDashboardProfileRouteImport } from './routes/student-dashboard.profile'
+import { Route as StudentDashboardTrackComplaintsRouteImport } from './routes/student-dashboard.track-complaints'
+import { Route as StudentDashboardComplaintIdRouteImport } from './routes/student-dashboard.complaint.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +59,45 @@ const StudentDashboardRoute = StudentDashboardRouteImport.update({
   path: '/student-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StudentDashboardIndexRoute = StudentDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StudentDashboardRoute,
+} as any)
+const StudentDashboardComplaintsRoute =
+  StudentDashboardComplaintsRouteImport.update({
+    id: '/complaints',
+    path: '/complaints',
+    getParentRoute: () => StudentDashboardRoute,
+  } as any)
+const StudentDashboardLaundryRoute = StudentDashboardLaundryRouteImport.update({
+  id: '/laundry',
+  path: '/laundry',
+  getParentRoute: () => StudentDashboardRoute,
+} as any)
+const StudentDashboardMaintenanceRoute =
+  StudentDashboardMaintenanceRouteImport.update({
+    id: '/maintenance',
+    path: '/maintenance',
+    getParentRoute: () => StudentDashboardRoute,
+  } as any)
+const StudentDashboardProfileRoute = StudentDashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => StudentDashboardRoute,
+} as any)
+const StudentDashboardTrackComplaintsRoute =
+  StudentDashboardTrackComplaintsRouteImport.update({
+    id: '/track-complaints',
+    path: '/track-complaints',
+    getParentRoute: () => StudentDashboardRoute,
+  } as any)
+const StudentDashboardComplaintIdRoute =
+  StudentDashboardComplaintIdRouteImport.update({
+    id: '/complaint/$id',
+    path: '/complaint/$id',
+    getParentRoute: () => StudentDashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -60,7 +106,14 @@ export interface FileRoutesByFullPath {
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/student-dashboard': typeof StudentDashboardRoute
+  '/student-dashboard': typeof StudentDashboardRouteWithChildren
+  '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
+  '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
+  '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
+  '/student-dashboard/profile': typeof StudentDashboardProfileRoute
+  '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/student-dashboard/': typeof StudentDashboardIndexRoute
+  '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +122,13 @@ export interface FileRoutesByTo {
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/student-dashboard': typeof StudentDashboardRoute
+  '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
+  '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
+  '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
+  '/student-dashboard/profile': typeof StudentDashboardProfileRoute
+  '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/student-dashboard': typeof StudentDashboardIndexRoute
+  '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +138,14 @@ export interface FileRoutesById {
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
-  '/student-dashboard': typeof StudentDashboardRoute
+  '/student-dashboard': typeof StudentDashboardRouteWithChildren
+  '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
+  '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
+  '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
+  '/student-dashboard/profile': typeof StudentDashboardProfileRoute
+  '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/student-dashboard/': typeof StudentDashboardIndexRoute
+  '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +157,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/student-dashboard'
+    | '/student-dashboard/complaints'
+    | '/student-dashboard/laundry'
+    | '/student-dashboard/maintenance'
+    | '/student-dashboard/profile'
+    | '/student-dashboard/track-complaints'
+    | '/student-dashboard/'
+    | '/student-dashboard/complaint/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +172,13 @@ export interface FileRouteTypes {
     | '/how-it-works'
     | '/login'
     | '/register'
+    | '/student-dashboard/complaints'
+    | '/student-dashboard/laundry'
+    | '/student-dashboard/maintenance'
+    | '/student-dashboard/profile'
+    | '/student-dashboard/track-complaints'
     | '/student-dashboard'
+    | '/student-dashboard/complaint/$id'
   id:
     | '__root__'
     | '/'
@@ -109,6 +188,13 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/student-dashboard'
+    | '/student-dashboard/complaints'
+    | '/student-dashboard/laundry'
+    | '/student-dashboard/maintenance'
+    | '/student-dashboard/profile'
+    | '/student-dashboard/track-complaints'
+    | '/student-dashboard/'
+    | '/student-dashboard/complaint/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +204,7 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   RegisterRoute: typeof RegisterRoute
-  StudentDashboardRoute: typeof StudentDashboardRoute
+  StudentDashboardRoute: typeof StudentDashboardRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -172,8 +258,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/student-dashboard/': {
+      id: '/student-dashboard/'
+      path: '/'
+      fullPath: '/student-dashboard/'
+      preLoaderRoute: typeof StudentDashboardIndexRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/complaints': {
+      id: '/student-dashboard/complaints'
+      path: '/complaints'
+      fullPath: '/student-dashboard/complaints'
+      preLoaderRoute: typeof StudentDashboardComplaintsRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/laundry': {
+      id: '/student-dashboard/laundry'
+      path: '/laundry'
+      fullPath: '/student-dashboard/laundry'
+      preLoaderRoute: typeof StudentDashboardLaundryRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/maintenance': {
+      id: '/student-dashboard/maintenance'
+      path: '/maintenance'
+      fullPath: '/student-dashboard/maintenance'
+      preLoaderRoute: typeof StudentDashboardMaintenanceRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/profile': {
+      id: '/student-dashboard/profile'
+      path: '/profile'
+      fullPath: '/student-dashboard/profile'
+      preLoaderRoute: typeof StudentDashboardProfileRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/track-complaints': {
+      id: '/student-dashboard/track-complaints'
+      path: '/track-complaints'
+      fullPath: '/student-dashboard/track-complaints'
+      preLoaderRoute: typeof StudentDashboardTrackComplaintsRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
+    '/student-dashboard/complaint/$id': {
+      id: '/student-dashboard/complaint/$id'
+      path: '/complaint/$id'
+      fullPath: '/student-dashboard/complaint/$id'
+      preLoaderRoute: typeof StudentDashboardComplaintIdRouteImport
+      parentRoute: typeof StudentDashboardRoute
+    }
   }
 }
+
+interface StudentDashboardRouteChildren {
+  StudentDashboardComplaintsRoute: typeof StudentDashboardComplaintsRoute
+  StudentDashboardLaundryRoute: typeof StudentDashboardLaundryRoute
+  StudentDashboardMaintenanceRoute: typeof StudentDashboardMaintenanceRoute
+  StudentDashboardProfileRoute: typeof StudentDashboardProfileRoute
+  StudentDashboardTrackComplaintsRoute: typeof StudentDashboardTrackComplaintsRoute
+  StudentDashboardIndexRoute: typeof StudentDashboardIndexRoute
+  StudentDashboardComplaintIdRoute: typeof StudentDashboardComplaintIdRoute
+}
+
+const StudentDashboardRouteChildren: StudentDashboardRouteChildren = {
+  StudentDashboardComplaintsRoute: StudentDashboardComplaintsRoute,
+  StudentDashboardLaundryRoute: StudentDashboardLaundryRoute,
+  StudentDashboardMaintenanceRoute: StudentDashboardMaintenanceRoute,
+  StudentDashboardProfileRoute: StudentDashboardProfileRoute,
+  StudentDashboardTrackComplaintsRoute: StudentDashboardTrackComplaintsRoute,
+  StudentDashboardIndexRoute: StudentDashboardIndexRoute,
+  StudentDashboardComplaintIdRoute: StudentDashboardComplaintIdRoute,
+}
+
+const StudentDashboardRouteWithChildren =
+  StudentDashboardRoute._addFileChildren(StudentDashboardRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -182,7 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   RegisterRoute: RegisterRoute,
-  StudentDashboardRoute: StudentDashboardRoute,
+  StudentDashboardRoute: StudentDashboardRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
