@@ -12,7 +12,14 @@ import {
   machineAvailable,
   maintenanceCategories,
   statuses,
+  adminCounts,
+  manageComplaint,
+  manageMaintenance,
+  ownRecords,
+  setLaundryCollected,
+  student,
 } from "./student-data";
+const own = (state: ReturnType<typeof initialStudentData>) => ownRecords(state, student.studentId);
 const now = "2026-12-10T12:00:00Z";
 describe("DORMLY student prototype rules", () => {
   it("supports the specified six complaint categories", () => {
@@ -51,7 +58,7 @@ describe("DORMLY student prototype rules", () => {
       now,
     );
     const c = data.complaints[0];
-    expect(c?.id).toBe("CMP-1007");
+    expect(c?.id).toBe("CMP-1009");
     expect(c?.status).toBe("Submitted");
     expect(c?.updates[0]?.date).toBe(now);
   });
@@ -79,7 +86,7 @@ describe("DORMLY student prototype rules", () => {
     ).toBe("Resolved");
   });
   it("keeps counts in sync with submitted complaints and active laundry", () => {
-    expect(dashboardCounts(initialStudentData())).toEqual({
+    expect(dashboardCounts(own(initialStudentData()))).toEqual({
       total: 6,
       pending: 5,
       resolved: 1,
@@ -87,10 +94,12 @@ describe("DORMLY student prototype rules", () => {
     });
     expect(
       dashboardCounts(
-        addComplaint(
-          initialStudentData(),
-          { title: "Issue", category: "Other", description: "Details", anonymous: false },
-          now,
+        own(
+          addComplaint(
+            initialStudentData(),
+            { title: "Issue", category: "Other", description: "Details", anonymous: false },
+            now,
+          ),
         ),
       ).total,
     ).toBe(7);
@@ -125,8 +134,105 @@ describe("DORMLY student prototype rules", () => {
       },
       now,
     );
-    expect(data.maintenance[0]?.id).toBe("MNT-1002");
+    expect(data.maintenance[0]?.id).toBe("MNT-1003");
     expect(data.maintenance[0]?.status).toBe("Submitted");
     expect(data.maintenance[0]?.attachment?.name).toBe("chair.png");
+  });
+});
+describe("DORMLY shared admin and student records", () => {
+  it("shows a student's new complaint to the admin with the real identity", () => {
+    const data = addComplaint(
+      initialStudentData(),
+      { title: "Private issue", category: "Security", description: "Details", anonymous: true },
+      now,
+    );
+    const c = data.complaints.find((item) => item.title === "Private issue");
+    if (!c) throw new Error("Complaint missing");
+    expect(c.anonymous).toBe(true);
+    expect(complaintIdentity(c, "warden")).toBe("Rishit Singh");
+    expect(adminCounts(data).total).toBe(9);
+  });
+  it("keeps other students' records out of the student's own view", () => {
+    const mine = own(initialStudentData());
+    expect(mine.complaints).toHaveLength(6);
+    expect(mine.complaints.every((c) => c.studentId === student.studentId)).toBe(true);
+    expect(mine.maintenance).toHaveLength(1);
+    expect(mine.laundry).toHaveLength(1);
+  });
+  it("shows the admin's status change and response in the student's complaint", () => {
+    const data = manageComplaint(
+      initialStudentData(),
+      "CMP-1005",
+      { status: "Responded", message: "Housekeeping will clean the room today." },
+      now,
+    );
+    const c = own(data).complaints.find((item) => item.id === "CMP-1005");
+    expect(c?.status).toBe("Responded");
+    expect(c?.updates.at(-1)?.text).toBe(
+      "Warden response: Housekeeping will clean the room today.",
+    );
+  });
+  it("moves a Submitted complaint to Assigned when the admin assigns it", () => {
+    const data = manageComplaint(
+      initialStudentData(),
+      "CMP-1005",
+      { assignedTo: "Housekeeping team" },
+      now,
+    );
+    const c = data.complaints.find((item) => item.id === "CMP-1005");
+    expect(c?.assignedTo).toBe("Housekeeping team");
+    expect(c?.status).toBe("Assigned");
+  });
+  it("leaves a complaint untouched when the admin changes nothing", () => {
+    const data = initialStudentData();
+    const before = data.complaints.find((item) => item.id === "CMP-1006");
+    const after = manageComplaint(data, "CMP-1006", { status: "In Progress" }, now).complaints.find(
+      (item) => item.id === "CMP-1006",
+    );
+    expect(after).toBe(before);
+  });
+  it("counts escalated complaints and pending maintenance for the admin", () => {
+    const data = escalateComplaint(initialStudentData(), "CMP-1006", now, "No progress in days");
+    expect(adminCounts(data)).toEqual({
+      total: 8,
+      pending: 7,
+      resolved: 1,
+      escalated: 2,
+      pendingMaintenance: 2,
+      activeLaundry: 2,
+    });
+    expect(data.complaints.find((c) => c.id === "CMP-1006")?.escalationReason).toBe(
+      "No progress in days",
+    );
+  });
+  it("shows the admin's maintenance status and remark to the student", () => {
+    const submitted = addMaintenance(
+      initialStudentData(),
+      { category: "Electrical", description: "Socket sparks" },
+      now,
+    );
+    const data = manageMaintenance(
+      submitted,
+      "MNT-1003",
+      { status: "In Progress", assignedTo: "Electrical maintenance", message: "Visit at 4 pm." },
+      now,
+    );
+    const m = own(data).maintenance.find((item) => item.id === "MNT-1003");
+    expect(m?.status).toBe("In Progress");
+    expect(m?.assignedTo).toBe("Electrical maintenance");
+    expect(m?.remarks.at(-1)?.text).toBe("Warden remark: Visit at 4 pm.");
+  });
+  it("frees the machine for students when the admin marks laundry collected", () => {
+    const data = setLaundryCollected(initialStudentData(), "LND-1001", true, now);
+    expect(own(data).laundry[0]?.collected).toBe(true);
+    expect(machineAvailable(data, 2)).toBe(true);
+  });
+  it("does not reopen a session once the machine is reserved again", () => {
+    const collected = setLaundryCollected(initialStudentData(), "LND-1001", true, now);
+    const rebooked = addLaundry(collected, 2, now);
+    expect(setLaundryCollected(rebooked, "LND-1001", false, now)).toBe(rebooked);
+    expect(setLaundryCollected(collected, "LND-1001", false, now).laundry.at(-1)?.collected).toBe(
+      false,
+    );
   });
 });
