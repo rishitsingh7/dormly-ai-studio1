@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer } from "@/components/dormly/shell";
 import { Button } from "@/components/ui/button";
 import type { DemoAuth } from "@/lib/demo-auth";
+import { PrototypeProvider } from "@/components/dormly/prototype-store";
 
 function NotFoundComponent() {
   return (
@@ -133,18 +134,19 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Both role workspaces bring their own sidebar, so the public header and footer step aside.
   const studentWorkspace = useRouterState({
-    select: (s) =>
-      s.location.pathname === "/student-dashboard" ||
-      s.location.pathname.startsWith("/student-dashboard/"),
+    select: (s) => /^\/(student|admin)-dashboard(\/|$)/.test(s.location.pathname),
   });
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {!studentWorkspace && <Header />}
-      <Outlet />
-      {!studentWorkspace && <Footer />}
+      <PrototypeProvider>
+        {!studentWorkspace && <Header />}
+        <Outlet />
+        {!studentWorkspace && <Footer />}
+      </PrototypeProvider>
     </QueryClientProvider>
   );
 }

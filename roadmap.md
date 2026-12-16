@@ -18,3 +18,9 @@
 - [x] Implement complaint submission, anonymity, tracking, details, and escalation.
 - [x] Implement laundry booking, collection state, and maintenance requests.
 - [x] Add profile and verify login, navigation, forms, role guards, and mobile layouts.
+
+# Admin/Warden workspace
+
+- [x] Move prototype records to one shared store used by both dashboards.
+- [x] Build admin sidebar, dashboard, complaint, escalation, maintenance, laundry, student and profile pages.
+- [ ] Verify student-to-admin and admin-to-student updates in the running app.

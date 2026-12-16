@@ -147,8 +147,8 @@ export function ComplaintForm() {
             Named or anonymous, every complaint has a place here.
           </p>
           <p className="mt-5 text-xs leading-6 text-muted-foreground">
-            This prototype stores your complaint only in this workspace. It is not sent to a warden
-            or shared with other students.
+            This prototype shows your complaint in the Admin/Warden demo dashboard. It is not sent
+            to a real warden or shared with other students.
           </p>
         </aside>
       </div>
@@ -253,6 +253,7 @@ export function TrackComplaints() {
 }
 export function ComplaintDetails({ id }: { id: string }) {
   const { data, setData } = useStudentData();
+  const [reason, setReason] = useState("");
   const c = data.complaints.find((c) => c.id === id);
   if (!c)
     return (
@@ -287,6 +288,9 @@ export function ComplaintDetails({ id }: { id: string }) {
         <span className="text-xs text-muted-foreground">
           {c.anonymous ? "Anonymous submission" : "Named submission"}
         </span>
+        {c.assignedTo && (
+          <span className="text-xs text-muted-foreground">Assigned to {c.assignedTo}</span>
+        )}
       </div>
       <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
         <section>
@@ -330,9 +334,22 @@ export function ComplaintDetails({ id }: { id: string }) {
               <p className="mb-3 text-xs leading-6 text-muted-foreground">
                 Need further attention? Escalate this complaint for warden review in the prototype.
               </p>
+              <label htmlFor="escalation-reason" className="mb-2 block text-xs font-medium">
+                Reason for escalation <span className="text-muted-foreground">(optional)</span>
+              </label>
+              <input
+                id="escalation-reason"
+                className="auth-input mb-3"
+                maxLength={300}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="Why does this need the warden's attention?"
+              />
               <Button
                 variant="outline"
-                onClick={() => setData((d) => escalateComplaint(d, c.id, new Date().toISOString()))}
+                onClick={() =>
+                  setData((d) => escalateComplaint(d, c.id, new Date().toISOString(), reason))
+                }
               >
                 Escalate complaint <ArrowUpRight />
               </Button>

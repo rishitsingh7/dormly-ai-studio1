@@ -11,7 +11,7 @@ import {
   formatTime,
 } from "@/lib/student-data";
 export function LaundryPage() {
-  const { data, setData } = useStudentData();
+  const { data, all, setData } = useStudentData();
   const [selected, setSelected] = useState<number>();
   const [message, setMessage] = useState("");
   const [now, setNow] = useState<Date>();
@@ -35,8 +35,8 @@ export function LaundryPage() {
         <h2 className="mb-4 text-lg font-bold">Choose a washing machine</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((machine) => {
-            const available = machineAvailable(data, machine);
-            const session = data.laundry.find((l) => l.machine === machine && !l.collected);
+            const available = machineAvailable(all, machine);
+            const session = all.laundry.find((l) => l.machine === machine && !l.collected);
             return (
               <article
                 key={machine}
@@ -79,7 +79,7 @@ export function LaundryPage() {
             disabled={!selected}
             onClick={() => {
               if (!selected) return;
-              if (!machineAvailable(data, selected)) {
+              if (!machineAvailable(all, selected)) {
                 setMessage("This machine is no longer available. Choose another.");
                 return;
               }

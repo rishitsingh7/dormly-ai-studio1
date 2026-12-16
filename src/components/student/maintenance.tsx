@@ -92,7 +92,8 @@ export function MaintenancePage() {
               Submit maintenance request
             </Button>
             <p className="text-xs leading-6 text-muted-foreground">
-              Prototype only. This request is not sent to a real maintenance team.
+              Prototype only. This request appears in the Admin/Warden demo, not with a real
+              maintenance team.
             </p>
             {message && (
               <p role="status" className="text-sm text-sage-foreground">
@@ -115,7 +116,21 @@ export function MaintenancePage() {
                 </p>
                 <p className="mt-4 text-xs text-muted-foreground">
                   {m.id} · {formatDate(m.date)}
+                  {m.assignedTo ? ` · Assigned to ${m.assignedTo}` : ""}
                 </p>
+                {m.remarks.length > 0 && (
+                  <ul
+                    className="mt-4 space-y-2 border-l border-border pl-4"
+                    aria-label="Warden updates"
+                  >
+                    {m.remarks.map((r, i) => (
+                      <li key={`${r.date}-${i}`} className="text-xs leading-6">
+                        {r.text}
+                        <span className="text-muted-foreground"> · {formatDate(r.date)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {m.attachment && (
                   <img
                     src={m.attachment.url}

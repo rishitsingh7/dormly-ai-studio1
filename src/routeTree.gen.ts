@@ -16,12 +16,20 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as StudentDashboardRouteImport } from './routes/student-dashboard'
+import { Route as AdminDashboardIndexRouteImport } from './routes/admin-dashboard.index'
+import { Route as AdminDashboardComplaintsRouteImport } from './routes/admin-dashboard.complaints'
+import { Route as AdminDashboardEscalatedRouteImport } from './routes/admin-dashboard.escalated'
+import { Route as AdminDashboardLaundryRouteImport } from './routes/admin-dashboard.laundry'
+import { Route as AdminDashboardMaintenanceRouteImport } from './routes/admin-dashboard.maintenance'
+import { Route as AdminDashboardProfileRouteImport } from './routes/admin-dashboard.profile'
+import { Route as AdminDashboardStudentsRouteImport } from './routes/admin-dashboard.students'
 import { Route as StudentDashboardIndexRouteImport } from './routes/student-dashboard.index'
 import { Route as StudentDashboardComplaintsRouteImport } from './routes/student-dashboard.complaints'
 import { Route as StudentDashboardLaundryRouteImport } from './routes/student-dashboard.laundry'
 import { Route as StudentDashboardMaintenanceRouteImport } from './routes/student-dashboard.maintenance'
 import { Route as StudentDashboardProfileRouteImport } from './routes/student-dashboard.profile'
 import { Route as StudentDashboardTrackComplaintsRouteImport } from './routes/student-dashboard.track-complaints'
+import { Route as AdminDashboardComplaintIdRouteImport } from './routes/admin-dashboard.complaint.$id'
 import { Route as StudentDashboardComplaintIdRouteImport } from './routes/student-dashboard.complaint.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +67,43 @@ const StudentDashboardRoute = StudentDashboardRouteImport.update({
   path: '/student-dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDashboardIndexRoute = AdminDashboardIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardComplaintsRoute =
+  AdminDashboardComplaintsRouteImport.update({
+    id: '/complaints',
+    path: '/complaints',
+    getParentRoute: () => AdminDashboardRoute,
+  } as any)
+const AdminDashboardEscalatedRoute = AdminDashboardEscalatedRouteImport.update({
+  id: '/escalated',
+  path: '/escalated',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardLaundryRoute = AdminDashboardLaundryRouteImport.update({
+  id: '/laundry',
+  path: '/laundry',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardMaintenanceRoute =
+  AdminDashboardMaintenanceRouteImport.update({
+    id: '/maintenance',
+    path: '/maintenance',
+    getParentRoute: () => AdminDashboardRoute,
+  } as any)
+const AdminDashboardProfileRoute = AdminDashboardProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
+const AdminDashboardStudentsRoute = AdminDashboardStudentsRouteImport.update({
+  id: '/students',
+  path: '/students',
+  getParentRoute: () => AdminDashboardRoute,
+} as any)
 const StudentDashboardIndexRoute = StudentDashboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -92,6 +137,12 @@ const StudentDashboardTrackComplaintsRoute =
     path: '/track-complaints',
     getParentRoute: () => StudentDashboardRoute,
   } as any)
+const AdminDashboardComplaintIdRoute =
+  AdminDashboardComplaintIdRouteImport.update({
+    id: '/complaint/$id',
+    path: '/complaint/$id',
+    getParentRoute: () => AdminDashboardRoute,
+  } as any)
 const StudentDashboardComplaintIdRoute =
   StudentDashboardComplaintIdRouteImport.update({
     id: '/complaint/$id',
@@ -101,50 +152,73 @@ const StudentDashboardComplaintIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/admin-dashboard': typeof AdminDashboardRoute
+  '/admin-dashboard': typeof AdminDashboardRouteWithChildren
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/student-dashboard': typeof StudentDashboardRouteWithChildren
+  '/admin-dashboard/complaints': typeof AdminDashboardComplaintsRoute
+  '/admin-dashboard/escalated': typeof AdminDashboardEscalatedRoute
+  '/admin-dashboard/laundry': typeof AdminDashboardLaundryRoute
+  '/admin-dashboard/maintenance': typeof AdminDashboardMaintenanceRoute
+  '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
+  '/admin-dashboard/students': typeof AdminDashboardStudentsRoute
   '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
   '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
   '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
   '/student-dashboard/profile': typeof StudentDashboardProfileRoute
   '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/student-dashboard/': typeof StudentDashboardIndexRoute
+  '/admin-dashboard/complaint/$id': typeof AdminDashboardComplaintIdRoute
   '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/admin-dashboard': typeof AdminDashboardRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/admin-dashboard/complaints': typeof AdminDashboardComplaintsRoute
+  '/admin-dashboard/escalated': typeof AdminDashboardEscalatedRoute
+  '/admin-dashboard/laundry': typeof AdminDashboardLaundryRoute
+  '/admin-dashboard/maintenance': typeof AdminDashboardMaintenanceRoute
+  '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
+  '/admin-dashboard/students': typeof AdminDashboardStudentsRoute
   '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
   '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
   '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
   '/student-dashboard/profile': typeof StudentDashboardProfileRoute
   '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/admin-dashboard': typeof AdminDashboardIndexRoute
   '/student-dashboard': typeof StudentDashboardIndexRoute
+  '/admin-dashboard/complaint/$id': typeof AdminDashboardComplaintIdRoute
   '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/admin-dashboard': typeof AdminDashboardRoute
+  '/admin-dashboard': typeof AdminDashboardRouteWithChildren
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/student-dashboard': typeof StudentDashboardRouteWithChildren
+  '/admin-dashboard/complaints': typeof AdminDashboardComplaintsRoute
+  '/admin-dashboard/escalated': typeof AdminDashboardEscalatedRoute
+  '/admin-dashboard/laundry': typeof AdminDashboardLaundryRoute
+  '/admin-dashboard/maintenance': typeof AdminDashboardMaintenanceRoute
+  '/admin-dashboard/profile': typeof AdminDashboardProfileRoute
+  '/admin-dashboard/students': typeof AdminDashboardStudentsRoute
   '/student-dashboard/complaints': typeof StudentDashboardComplaintsRoute
   '/student-dashboard/laundry': typeof StudentDashboardLaundryRoute
   '/student-dashboard/maintenance': typeof StudentDashboardMaintenanceRoute
   '/student-dashboard/profile': typeof StudentDashboardProfileRoute
   '/student-dashboard/track-complaints': typeof StudentDashboardTrackComplaintsRoute
+  '/admin-dashboard/': typeof AdminDashboardIndexRoute
   '/student-dashboard/': typeof StudentDashboardIndexRoute
+  '/admin-dashboard/complaint/$id': typeof AdminDashboardComplaintIdRoute
   '/student-dashboard/complaint/$id': typeof StudentDashboardComplaintIdRoute
 }
 export interface FileRouteTypes {
@@ -157,27 +231,42 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/student-dashboard'
+    | '/admin-dashboard/complaints'
+    | '/admin-dashboard/escalated'
+    | '/admin-dashboard/laundry'
+    | '/admin-dashboard/maintenance'
+    | '/admin-dashboard/profile'
+    | '/admin-dashboard/students'
     | '/student-dashboard/complaints'
     | '/student-dashboard/laundry'
     | '/student-dashboard/maintenance'
     | '/student-dashboard/profile'
     | '/student-dashboard/track-complaints'
+    | '/admin-dashboard/'
     | '/student-dashboard/'
+    | '/admin-dashboard/complaint/$id'
     | '/student-dashboard/complaint/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin-dashboard'
     | '/features'
     | '/how-it-works'
     | '/login'
     | '/register'
+    | '/admin-dashboard/complaints'
+    | '/admin-dashboard/escalated'
+    | '/admin-dashboard/laundry'
+    | '/admin-dashboard/maintenance'
+    | '/admin-dashboard/profile'
+    | '/admin-dashboard/students'
     | '/student-dashboard/complaints'
     | '/student-dashboard/laundry'
     | '/student-dashboard/maintenance'
     | '/student-dashboard/profile'
     | '/student-dashboard/track-complaints'
+    | '/admin-dashboard'
     | '/student-dashboard'
+    | '/admin-dashboard/complaint/$id'
     | '/student-dashboard/complaint/$id'
   id:
     | '__root__'
@@ -188,18 +277,26 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/student-dashboard'
+    | '/admin-dashboard/complaints'
+    | '/admin-dashboard/escalated'
+    | '/admin-dashboard/laundry'
+    | '/admin-dashboard/maintenance'
+    | '/admin-dashboard/profile'
+    | '/admin-dashboard/students'
     | '/student-dashboard/complaints'
     | '/student-dashboard/laundry'
     | '/student-dashboard/maintenance'
     | '/student-dashboard/profile'
     | '/student-dashboard/track-complaints'
+    | '/admin-dashboard/'
     | '/student-dashboard/'
+    | '/admin-dashboard/complaint/$id'
     | '/student-dashboard/complaint/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminDashboardRoute: typeof AdminDashboardRouteWithChildren
   FeaturesRoute: typeof FeaturesRoute
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
@@ -258,6 +355,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-dashboard/': {
+      id: '/admin-dashboard/'
+      path: '/'
+      fullPath: '/admin-dashboard/'
+      preLoaderRoute: typeof AdminDashboardIndexRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/complaints': {
+      id: '/admin-dashboard/complaints'
+      path: '/complaints'
+      fullPath: '/admin-dashboard/complaints'
+      preLoaderRoute: typeof AdminDashboardComplaintsRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/escalated': {
+      id: '/admin-dashboard/escalated'
+      path: '/escalated'
+      fullPath: '/admin-dashboard/escalated'
+      preLoaderRoute: typeof AdminDashboardEscalatedRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/laundry': {
+      id: '/admin-dashboard/laundry'
+      path: '/laundry'
+      fullPath: '/admin-dashboard/laundry'
+      preLoaderRoute: typeof AdminDashboardLaundryRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/maintenance': {
+      id: '/admin-dashboard/maintenance'
+      path: '/maintenance'
+      fullPath: '/admin-dashboard/maintenance'
+      preLoaderRoute: typeof AdminDashboardMaintenanceRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/profile': {
+      id: '/admin-dashboard/profile'
+      path: '/profile'
+      fullPath: '/admin-dashboard/profile'
+      preLoaderRoute: typeof AdminDashboardProfileRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
+    '/admin-dashboard/students': {
+      id: '/admin-dashboard/students'
+      path: '/students'
+      fullPath: '/admin-dashboard/students'
+      preLoaderRoute: typeof AdminDashboardStudentsRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
     '/student-dashboard/': {
       id: '/student-dashboard/'
       path: '/'
@@ -300,6 +446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentDashboardTrackComplaintsRouteImport
       parentRoute: typeof StudentDashboardRoute
     }
+    '/admin-dashboard/complaint/$id': {
+      id: '/admin-dashboard/complaint/$id'
+      path: '/complaint/$id'
+      fullPath: '/admin-dashboard/complaint/$id'
+      preLoaderRoute: typeof AdminDashboardComplaintIdRouteImport
+      parentRoute: typeof AdminDashboardRoute
+    }
     '/student-dashboard/complaint/$id': {
       id: '/student-dashboard/complaint/$id'
       path: '/complaint/$id'
@@ -309,6 +462,32 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdminDashboardRouteChildren {
+  AdminDashboardComplaintsRoute: typeof AdminDashboardComplaintsRoute
+  AdminDashboardEscalatedRoute: typeof AdminDashboardEscalatedRoute
+  AdminDashboardLaundryRoute: typeof AdminDashboardLaundryRoute
+  AdminDashboardMaintenanceRoute: typeof AdminDashboardMaintenanceRoute
+  AdminDashboardProfileRoute: typeof AdminDashboardProfileRoute
+  AdminDashboardStudentsRoute: typeof AdminDashboardStudentsRoute
+  AdminDashboardIndexRoute: typeof AdminDashboardIndexRoute
+  AdminDashboardComplaintIdRoute: typeof AdminDashboardComplaintIdRoute
+}
+
+const AdminDashboardRouteChildren: AdminDashboardRouteChildren = {
+  AdminDashboardComplaintsRoute: AdminDashboardComplaintsRoute,
+  AdminDashboardEscalatedRoute: AdminDashboardEscalatedRoute,
+  AdminDashboardLaundryRoute: AdminDashboardLaundryRoute,
+  AdminDashboardMaintenanceRoute: AdminDashboardMaintenanceRoute,
+  AdminDashboardProfileRoute: AdminDashboardProfileRoute,
+  AdminDashboardStudentsRoute: AdminDashboardStudentsRoute,
+  AdminDashboardIndexRoute: AdminDashboardIndexRoute,
+  AdminDashboardComplaintIdRoute: AdminDashboardComplaintIdRoute,
+}
+
+const AdminDashboardRouteWithChildren = AdminDashboardRoute._addFileChildren(
+  AdminDashboardRouteChildren,
+)
 
 interface StudentDashboardRouteChildren {
   StudentDashboardComplaintsRoute: typeof StudentDashboardComplaintsRoute
@@ -335,7 +514,7 @@ const StudentDashboardRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AdminDashboardRoute: AdminDashboardRoute,
+  AdminDashboardRoute: AdminDashboardRouteWithChildren,
   FeaturesRoute: FeaturesRoute,
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,

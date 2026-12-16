@@ -2,11 +2,19 @@ import { useState, type ChangeEvent } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Attachment, Status } from "@/lib/student-data";
-export function PageHeading({ title, description }: { title: string; description: string }) {
+export function PageHeading({
+  title,
+  description,
+  eyebrow = "DORMLY · STUDENT SPACE",
+}: {
+  title: string;
+  description: string;
+  eyebrow?: string;
+}) {
   return (
     <div className="mb-8">
       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sage-foreground">
-        DORMLY · STUDENT SPACE
+        {eyebrow}
       </p>
       <h1 className="section-heading">{title}</h1>
       <p className="mt-3 text-sm leading-7 text-muted-foreground">{description}</p>

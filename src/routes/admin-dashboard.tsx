@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { DemoDestination } from "@/components/dormly/demo-destination";
+import { AdminLayout } from "@/components/admin/layout";
 import { demoAccessDestination } from "@/lib/demo-auth";
 import { pageHead } from "@/lib/dormly";
 export const Route = createFileRoute("/admin-dashboard")({
@@ -12,12 +12,11 @@ export const Route = createFileRoute("/admin-dashboard")({
   },
   head: () =>
     pageHead(
-      "Admin demo destination",
-      "DORMLY admin and warden demo login destination. This prototype does not include dashboard features.",
+      "Admin workspace",
+      "DORMLY admin and warden prototype for managing complaints, maintenance requests, laundry sessions, and students.",
     ),
   component: AdminDestination,
 });
 function AdminDestination() {
-  const { demoSession } = Route.useRouteContext();
-  return <DemoDestination session={demoSession} />;
+  return <AdminLayout />;
 }

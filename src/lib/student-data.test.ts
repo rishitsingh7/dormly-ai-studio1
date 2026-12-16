@@ -73,7 +73,7 @@ describe("DORMLY student prototype rules", () => {
     expect(complaintIdentity(c, "warden")).toBe("Rishit Singh");
   });
   it("shows named student identity on named complaints", () => {
-    const c = initialStudentData().complaints[0];
+    const c = own(initialStudentData()).complaints[0];
     if (!c) throw new Error("Complaint missing");
     expect(complaintIdentity(c, "student")).toBe("Rishit Singh");
   });
