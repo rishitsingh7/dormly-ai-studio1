@@ -79,9 +79,7 @@ export function AdminComplaints() {
               <th>Submitted</th>
               <th>Assigned to</th>
               <th>Status</th>
-              <th>
-                <span className="sr-only">Open</span>
-              </th>
+              <th aria-label="Open" />
             </tr>
           </thead>
           <tbody>

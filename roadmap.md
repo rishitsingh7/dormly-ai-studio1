@@ -23,4 +23,4 @@
 
 - [x] Move prototype records to one shared store used by both dashboards.
 - [x] Build admin sidebar, dashboard, complaint, escalation, maintenance, laundry, student and profile pages.
-- [ ] Verify student-to-admin and admin-to-student updates in the running app.
+- [x] Verify student-to-admin and admin-to-student updates in the running app.
