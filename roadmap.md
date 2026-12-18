@@ -30,3 +30,9 @@
 - [x] Restore and save the centralized shared demo records safely.
 - [x] Add a confirmed admin-only Reset Demo Data control and update persistence notices.
 - [x] Verify refresh, reopen, role synchronization, reset, and invalid storage handling.
+
+# UI/UX refinement
+
+- [ ] Polish shared cards, headings, navigation, forms, feedback, and status indicators without changing workflows.
+- [ ] Make data tables readable on smaller screens and refine responsive spacing.
+- [ ] Verify landing, login, both dashboards, forms, persistence, role synchronization, reset, and logout.
