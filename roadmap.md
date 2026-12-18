@@ -24,3 +24,9 @@
 - [x] Move prototype records to one shared store used by both dashboards.
 - [x] Build admin sidebar, dashboard, complaint, escalation, maintenance, laundry, student and profile pages.
 - [x] Verify student-to-admin and admin-to-student updates in the running app.
+
+# Browser demo persistence
+
+- [x] Restore and save the centralized shared demo records safely.
+- [x] Add a confirmed admin-only Reset Demo Data control and update persistence notices.
+- [x] Verify refresh, reopen, role synchronization, reset, and invalid storage handling.

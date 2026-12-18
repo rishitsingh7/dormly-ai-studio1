@@ -28,8 +28,8 @@ export function AdminLayout() {
       profileName={admin.name}
       profileLine={`${admin.role} · ${admin.hostel}`}
       profileIcon={ShieldCheck}
-      note="Sample records and temporary changes. No real students are contacted."
-      footer="DORMLY admin prototype · Your updates are shared with the Student demo until the page is refreshed."
+      note="Demo records stay in this browser. No real students are contacted."
+      footer="DORMLY admin prototype · Shared demo records are saved in this browser."
     />
   );
 }

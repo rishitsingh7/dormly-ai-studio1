@@ -36,9 +36,9 @@ use the editor.
 - Keep shared navigation and footer in the root route, and content in separate TanStack leaf routes, so every destination has a direct URL.
 - Keep planned feature definitions in a shared browser-safe module, so the home page and feature page preserve the same five-feature scope.
 - Keep login and registration in a shared prototype component; validate only public preset demo accounts and never create real accounts or imply production authentication.
-- Keep demo sessions ephemeral and scoped to each router, with role checks in destination beforeLoad guards; refresh requires a new demo login and no backend or browser persistence is needed.
+- Keep demo sessions ephemeral and scoped to each router, with role checks in destination beforeLoad guards; refresh requires a new demo login and credentials or login sessions must never be persisted.
 - Render both role workspaces through the shared WorkspaceShell (sidebar, topbar, Outlet) from their parent routes, so student and admin navigation stay visually identical.
-- Keep all prototype records in the single root-level PrototypeProvider; both dashboards read and write it through the pure helpers in src/lib/student-data.ts, so changes cross roles and logout while a refresh resets them without external storage.
+- Keep all prototype records in the single root-level PrototypeProvider with one validated, versioned localStorage key restored after hydration; both dashboards use the pure student-data helpers, so demo records survive refresh and role switching without persisting credentials or adding a backend.
 - Give student views only their own records via ownRecords; never add a separate sample array for the admin side.
 - Keep complaint anonymity presentation in a shared identity helper; student-facing views mask anonymous identities while the owning student's record explains warden visibility.
 - Define visual colors and reusable presentation styles in src/styles.css using semantic tokens to keep the interface consistent.

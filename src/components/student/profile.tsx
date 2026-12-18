@@ -36,7 +36,7 @@ export function StudentProfile() {
         </dl>
         <p className="my-8 border-t border-border pt-6 text-xs leading-7 text-muted-foreground">
           This is a preset demo student profile, not a real account. Logging out returns you to the
-          login page; your demo changes stay until the page is refreshed.
+          login page; your demo records stay in this browser until the admin resets the demo or site storage is cleared.
         </p>
         <DemoLogout />
       </section>

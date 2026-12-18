@@ -27,8 +27,8 @@ export function StudentLayout() {
       profileName={student.name}
       profileLine={`${student.hostel} · ${student.room}`}
       profileIcon={GraduationCap}
-      note="Sample records and temporary changes. Nothing is sent to a real warden."
-      footer="DORMLY student prototype · Your changes are shared with the Admin/Warden demo until the page is refreshed."
+      note="Demo records stay in this browser. Nothing is sent to a real warden."
+      footer="DORMLY student prototype · Shared demo records are saved in this browser."
     />
   );
 }

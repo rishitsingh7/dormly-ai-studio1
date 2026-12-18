@@ -10,10 +10,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { usePrototypeData } from "@/components/dormly/prototype-store";
+import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { StatusBadge } from "@/components/student/common";
 import { admin, adminCounts, formatDate, formatTime, recentActivity } from "@/lib/student-data";
 export function AdminHome() {
-  const { data } = usePrototypeData();
+  const { data, resetData, ready } = usePrototypeData();
   const counts = adminCounts(data);
   const stats: {
     title: string;
@@ -154,6 +156,27 @@ export function AdminHome() {
             ))}
           </ol>
         </section>
+      </div>
+      <div className="mt-8 border-t border-border pt-6">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" disabled={!ready}>Reset Demo Data</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Reset Demo Data?</AlertDialogTitle>
+              <AlertDialogDescription>
+                This replaces all shared demo complaints, maintenance requests, laundry sessions,
+                and their history with the original sample records in this browser. Both dashboards
+                will show the reset records. This cannot be undone. Your login and profiles stay unchanged.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={resetData}>Reset demo records</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </main>
   );
