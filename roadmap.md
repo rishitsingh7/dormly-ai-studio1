@@ -36,3 +36,9 @@
 - [ ] Polish shared cards, headings, navigation, forms, feedback, and status indicators without changing workflows.
 - [ ] Make data tables readable on smaller screens and refine responsive spacing.
 - [ ] Verify landing, login, both dashboards, forms, persistence, role synchronization, reset, and logout.
+
+# UI/UX refinement
+
+- [ ] Polish shared cards, headings, navigation, forms, feedback, and status indicators without changing workflows.
+- [ ] Make data tables readable on smaller screens and refine responsive spacing.
+- [ ] Verify landing, login, both dashboards, forms, persistence, role synchronization, reset, and logout.
