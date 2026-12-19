@@ -12,7 +12,10 @@ import {
   machineAvailable,
   maintenanceCategories,
   statuses,
+  admin,
   adminCounts,
+  demoStudents,
+  maintenanceTimeline,
   manageComplaint,
   manageMaintenance,
   ownRecords,
@@ -302,5 +305,44 @@ describe("DORMLY shared admin and student records", () => {
     expect(items.some((i) => i.id === "MNT-1001" && i.text.includes("Technician scheduled"))).toBe(
       true,
     );
+  });
+  it("uses the updated student profile details and College Hostel name across records", () => {
+    expect(student.year).toBe("1st Year");
+    expect(student.course).toBe("B.E. in Computer Science and Business Systems (CSBS)");
+    expect(student.hostel).toBe("College Hostel");
+    expect(admin.hostel).toBe("College Hostel");
+    expect(demoStudents.every((s) => s.hostel === "College Hostel")).toBe(true);
+  });
+  it("builds a chronological maintenance timeline and hides other students' maintenance requests", () => {
+    const mine = own(initialStudentData());
+    expect(mine.maintenance.some((m) => m.id === "MNT-1002")).toBe(false);
+    expect(mine.maintenance.some((m) => m.id === "MNT-1001")).toBe(true);
+
+    const withStatus = manageMaintenance(
+      initialStudentData(),
+      "MNT-1001",
+      { status: "In Progress" },
+      "2026-12-10T10:00:00Z",
+    );
+    const updated = manageMaintenance(
+      withStatus,
+      "MNT-1001",
+      { message: "Parts ordered." },
+      "2026-12-10T11:00:00Z",
+    ).maintenance.find((m) => m.id === "MNT-1001");
+    if (!updated) throw new Error("Maintenance request missing");
+    // Ensure sorting handles out-of-order entries chronologically.
+    const timeline = maintenanceTimeline({
+      ...updated,
+      remarks: [...updated.remarks].reverse(),
+    });
+    expect(timeline.map((item) => item.date)).toEqual([
+      "2026-12-09T10:00:00Z",
+      "2026-12-09T12:00:00Z",
+      "2026-12-10T10:00:00Z",
+      "2026-12-10T11:00:00Z",
+    ]);
+    expect(timeline[0]?.text).toBe("Maintenance request submitted.");
+    expect(timeline.at(-1)?.text).toBe("Warden remark: Parts ordered.");
   });
 });

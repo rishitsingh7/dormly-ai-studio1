@@ -13,9 +13,9 @@ export const student: DemoStudent = {
   email: "student@dormly.com",
   studentId: "STU-2026-1042",
   room: "B-204",
-  hostel: "Maple Hall",
-  course: "B.Tech · Computer Science",
-  year: "Third year",
+  hostel: "College Hostel",
+  course: "B.E. in Computer Science and Business Systems (CSBS)",
+  year: "1st Year",
   warden: "Dr. Meera Sharma",
 };
 // Demonstration students only: no accounts exist for them and only `student` can log in.
@@ -26,7 +26,7 @@ export const demoStudents: DemoStudent[] = [
     email: "ananya.verma@dormly.com",
     studentId: "STU-2026-1017",
     room: "C-305",
-    hostel: "Maple Hall",
+    hostel: "College Hostel",
     course: "B.Sc · Physics",
     year: "Second year",
     warden: "Dr. Meera Sharma",
@@ -36,7 +36,7 @@ export const demoStudents: DemoStudent[] = [
     email: "karan.mehta@dormly.com",
     studentId: "STU-2026-1023",
     room: "A-112",
-    hostel: "Maple Hall",
+    hostel: "College Hostel",
     course: "B.Com · Accounting",
     year: "First year",
     warden: "Dr. Meera Sharma",
@@ -46,7 +46,7 @@ export const demoStudents: DemoStudent[] = [
     email: "priya.nair@dormly.com",
     studentId: "STU-2026-1031",
     room: "C-110",
-    hostel: "Maple Hall",
+    hostel: "College Hostel",
     course: "B.Tech · Electronics",
     year: "Fourth year",
     warden: "Dr. Meera Sharma",
@@ -56,7 +56,7 @@ export const demoStudents: DemoStudent[] = [
     email: "arjun.patel@dormly.com",
     studentId: "STU-2026-1038",
     room: "B-207",
-    hostel: "Maple Hall",
+    hostel: "College Hostel",
     course: "BBA · Marketing",
     year: "Second year",
     warden: "Dr. Meera Sharma",
@@ -66,7 +66,7 @@ export const demoStudents: DemoStudent[] = [
     email: "sneha.reddy@dormly.com",
     studentId: "STU-2026-1046",
     room: "A-209",
-    hostel: "Maple Hall",
+    hostel: "College Hostel",
     course: "B.A · Economics",
     year: "Third year",
     warden: "Dr. Meera Sharma",
@@ -80,7 +80,7 @@ export const admin = {
   email: "admin@dormly.com",
   staffId: "WRD-2026-001",
   role: "Chief Warden",
-  hostel: "Maple Hall",
+  hostel: "College Hostel",
   office: "Warden office · Ground floor",
   hours: "Mon–Sat · 9:00 am – 6:00 pm",
 };
@@ -612,6 +612,11 @@ export function setLaundryCollected(
       };
     }),
   };
+}
+export function maintenanceTimeline(request: Maintenance): Update[] {
+  return [{ date: request.date, text: "Maintenance request submitted." }, ...request.remarks].sort(
+    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
+  );
 }
 export function recentActivity(
   state: StudentState,

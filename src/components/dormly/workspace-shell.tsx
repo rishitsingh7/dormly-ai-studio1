@@ -13,6 +13,7 @@ export function WorkspaceShell({
   role,
   navigation,
   detailParent,
+  extraDetailParents = [],
   profileTo,
   profileName,
   profileLine,
@@ -24,6 +25,7 @@ export function WorkspaceShell({
   navigation: readonly WorkspaceNavItem[];
   // Complaint detail pages have no sidebar entry of their own; they highlight this one.
   detailParent: string;
+  extraDetailParents?: readonly { prefix: string; parent: string; title: string }[];
   profileTo: NonNullable<LinkProps["to"]>;
   profileName: string;
   profileLine: string;
@@ -34,8 +36,11 @@ export function WorkspaceShell({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const matchedDetail = extraDetailParents.find((entry) => path.includes(entry.prefix));
   const isCurrent = (to: string) =>
-    path === to || (to === detailParent && path.includes("/complaint/"));
+    path === to ||
+    (to === detailParent && path.includes("/complaint/")) ||
+    Boolean(matchedDetail && to === matchedDetail.parent);
   const current = navigation.find((n) => isCurrent(n.to));
   return (
     <div className={`student-workspace ${collapsed ? "sidebar-collapsed" : ""}`}>
@@ -124,7 +129,7 @@ export function WorkspaceShell({
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </Button>
             <span className="truncate text-sm font-medium">
-              {current?.title ?? "Complaint details"}
+              {matchedDetail?.title ?? current?.title ?? "Complaint details"}
             </span>
             <span className="hidden rounded-full bg-sage px-2.5 py-1 text-[10px] font-semibold text-sage-foreground sm:inline-flex">
               {role} demo

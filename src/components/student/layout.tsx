@@ -4,6 +4,7 @@ import {
   ListChecks,
   WashingMachine,
   Wrench,
+  ClipboardList,
   UserRound,
   GraduationCap,
 } from "lucide-react";
@@ -15,14 +16,27 @@ const navigation: readonly WorkspaceNavItem[] = [
   { to: "/student-dashboard/track-complaints", title: "Track Complaints", icon: ListChecks },
   { to: "/student-dashboard/laundry", title: "Smart Laundry", icon: WashingMachine },
   { to: "/student-dashboard/maintenance", title: "Maintenance Requests", icon: Wrench },
+  {
+    to: "/student-dashboard/track-maintenance",
+    title: "Track Maintenance Requests",
+    icon: ClipboardList,
+  },
   { to: "/student-dashboard/profile", title: "My Profile", icon: UserRound },
 ];
+const extraDetailParents = [
+  {
+    prefix: "/maintenance-request/",
+    parent: "/student-dashboard/track-maintenance",
+    title: "Maintenance request details",
+  },
+] as const;
 export function StudentLayout() {
   return (
     <WorkspaceShell
       role="Student"
       navigation={navigation}
       detailParent="/student-dashboard/track-complaints"
+      extraDetailParents={extraDetailParents}
       profileTo="/student-dashboard/profile"
       profileName={student.name}
       profileLine={`${student.hostel} · ${student.room}`}
