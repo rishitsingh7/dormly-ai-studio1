@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Wrench } from "lucide-react";
 import { usePrototypeData } from "@/components/dormly/prototype-store";
 import { PageHeading, StatusBadge } from "@/components/student/common";
 import { ManagePanel } from "./manage-panel";
@@ -31,8 +32,11 @@ export function AdminMaintenance() {
         </p>
       </div>
       {filtered.length === 0 && (
-        <p className="rounded-lg border border-border bg-card p-8 text-sm text-muted-foreground">
-          No maintenance requests with this status.
+        <p className="empty-state">
+          <Wrench />
+          {data.maintenance.length === 0
+            ? "No maintenance requests have been submitted yet."
+            : "No maintenance requests with this status."}
         </p>
       )}
       <div className="space-y-6">

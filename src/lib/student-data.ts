@@ -613,7 +613,11 @@ export function setLaundryCollected(
     }),
   };
 }
-export function recentActivity(state: StudentState, limit = 6) {
+export function recentActivity(
+  state: StudentState,
+  limit = 6,
+  viewer: "student" | "warden" = "warden",
+) {
   return [
     ...state.complaints.flatMap((c) =>
       c.updates.map((u) => ({ id: c.id, title: c.title, text: u.text, date: u.date })),
@@ -622,7 +626,10 @@ export function recentActivity(state: StudentState, limit = 6) {
       {
         id: m.id,
         title: `${m.category} request`,
-        text: `Maintenance request submitted by ${m.studentName}.`,
+        text:
+          viewer === "student"
+            ? "Maintenance request submitted."
+            : `Maintenance request submitted by ${m.studentName}.`,
         date: m.date,
       },
       ...m.remarks.map((r) => ({
@@ -636,7 +643,10 @@ export function recentActivity(state: StudentState, limit = 6) {
       {
         id: l.id,
         title: `Machine ${l.machine}`,
-        text: `Laundry session registered by ${l.studentName}.`,
+        text:
+          viewer === "student"
+            ? "Laundry session registered."
+            : `Laundry session registered by ${l.studentName}.`,
         date: l.start,
       },
       ...(l.collectedAt
@@ -644,7 +654,7 @@ export function recentActivity(state: StudentState, limit = 6) {
             {
               id: l.id,
               title: `Machine ${l.machine}`,
-              text: "Laundry marked as collected.",
+              text: viewer === "student" ? "Laundry collected." : "Laundry marked as collected.",
               date: l.collectedAt,
             },
           ]

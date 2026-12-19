@@ -6,7 +6,7 @@ export const Route = createFileRoute("/how-it-works")({
   head: () =>
     pageHead(
       "A connected community",
-      "Discover the student and admin/warden experiences planned for DORMLY.",
+      "Explore the Student and Admin/Warden demo experiences built into DORMLY.",
     ),
   component: HowItWorks,
 });
@@ -18,8 +18,8 @@ function HowItWorks() {
       </p>
       <h1 className="section-heading">Different roles. A shared home.</h1>
       <p className="mt-5 max-w-xl text-base leading-8 text-muted-foreground">
-        DORMLY is being designed to connect the people who live in a hostel with the people who care
-        for it.
+        DORMLY connects the people who live in a hostel with the people who care for it—using one
+        shared set of browser-saved demo records across both workspaces.
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {(
@@ -70,15 +70,15 @@ function HowItWorks() {
             </ul>
             <Button variant="outline" asChild>
               <Link to="/register" search={{ role: item.role }}>
-                Explore registration <ArrowRight />
+                View {item.role === "student" ? "student" : "admin"} demo account <ArrowRight />
               </Link>
             </Button>
           </article>
         ))}
       </div>
       <p className="mt-7 text-sm text-muted-foreground">
-        These experiences are planned. Account creation and management features are not connected in
-        this visual preview.
+        Both workspaces are live in this browser-based prototype with preset demo accounts. Real
+        account registration and backend services are not connected.
       </p>
     </main>
   );

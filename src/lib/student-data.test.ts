@@ -16,6 +16,7 @@ import {
   manageComplaint,
   manageMaintenance,
   ownRecords,
+  recentActivity,
   setLaundryCollected,
   student,
 } from "./student-data";
@@ -281,5 +282,25 @@ describe("DORMLY shared admin and student records", () => {
         ?.id,
     ).toBe("MNT-1003");
     expect(addLaundry(withDeleted, 1, now).laundry[0]?.id).toBe("LND-1003");
+  });
+  it("reports collectedAt and maintenance remarks in student recent activity", () => {
+    const collectedAt = "2026-12-10T13:00:00Z";
+    const remarkAt = "2026-12-10T12:30:00Z";
+    let state = setLaundryCollected(initialStudentData(), "LND-1001", true, collectedAt);
+    state = manageMaintenance(
+      state,
+      "MNT-1001",
+      { message: "Technician scheduled for tomorrow." },
+      remarkAt,
+    );
+    const items = recentActivity(own(state), 5, "student");
+    expect(items[0]).toMatchObject({
+      id: "LND-1001",
+      text: "Laundry collected.",
+      date: collectedAt,
+    });
+    expect(items.some((i) => i.id === "MNT-1001" && i.text.includes("Technician scheduled"))).toBe(
+      true,
+    );
   });
 });

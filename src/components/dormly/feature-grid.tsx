@@ -17,8 +17,8 @@ export function FeatureGrid({ detailed = false }: { detailed?: boolean }) {
             {detailed ? feature.detail : feature.description}
           </p>
           {detailed && (
-            <span className="mt-5 inline-flex text-xs font-medium text-muted-foreground">
-              Planned feature
+            <span className="mt-5 inline-flex text-xs font-medium text-sage-foreground">
+              Available in demo
             </span>
           )}
         </article>

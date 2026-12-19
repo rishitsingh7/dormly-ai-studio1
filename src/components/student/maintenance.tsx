@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { AlertCircle, CheckCircle2, Send, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeading, PhotoInput, StatusBadge } from "./common";
 import { useStudentData } from "./store";
@@ -27,7 +27,7 @@ export function MaintenancePage() {
           <h2 className="mb-5 text-lg font-bold">Raise a request</h2>
           <form
             noValidate
-            className="student-form"
+            className="student-form workspace-panel"
             onSubmit={(event) => {
               event.preventDefault();
               setMessage("");
@@ -59,8 +59,15 @@ export function MaintenancePage() {
               if (input instanceof HTMLInputElement) input.value = "";
             }}
           >
+            <div className="form-intro">
+              <h2>Repair details</h2>
+              <p>Fields marked with * are required to route your request to the right team.</p>
+            </div>
             <label htmlFor="maintenance-category">
               Category
+              <span aria-hidden="true" className="required-marker">
+                *
+              </span>
               <select
                 id="maintenance-category"
                 aria-label="Category"
@@ -76,6 +83,9 @@ export function MaintenancePage() {
             </label>
             <label htmlFor="maintenance-description">
               Description
+              <span aria-hidden="true" className="required-marker">
+                *
+              </span>
               <textarea
                 id="maintenance-description"
                 className="auth-input mt-2"
@@ -87,8 +97,9 @@ export function MaintenancePage() {
             </label>
             <PhotoInput attachment={attachment} onChange={setAttachment} />
             {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
+              <p role="alert" className="feedback feedback-error">
+                <AlertCircle />
+                <span>{error}</span>
               </p>
             )}
             <Button type="submit" disabled={!ready} className="justify-self-start">
@@ -100,8 +111,9 @@ export function MaintenancePage() {
               maintenance team.
             </p>
             {message && (
-              <p role="status" className="text-sm text-sage-foreground">
-                {message}
+              <p role="status" className="feedback feedback-success">
+                <CheckCircle2 />
+                <span>{message}</span>
               </p>
             )}
           </form>
@@ -109,6 +121,12 @@ export function MaintenancePage() {
         <section>
           <h2 className="mb-5 text-lg font-bold">My maintenance requests</h2>
           <div className="space-y-4">
+            {data.maintenance.length === 0 && (
+              <p className="empty-state">
+                <Wrench />
+                No maintenance requests yet. Use the form to report a repair issue.
+              </p>
+            )}
             {data.maintenance.map((m) => (
               <article key={m.id} className="rounded-lg border border-border bg-card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">

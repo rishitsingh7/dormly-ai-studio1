@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Save } from "lucide-react";
+import { CheckCircle2, Info, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authorities, statuses, type AdminChange, type Status } from "@/lib/student-data";
 
@@ -23,7 +23,7 @@ export function ManagePanel({
   const [nextStatus, setNextStatus] = useState<Status>(status);
   const [assignee, setAssignee] = useState(assignedTo ?? "");
   const [message, setMessage] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{ text: string; tone: "success" | "neutral" }>();
   useEffect(() => setNextStatus(status), [status]);
   useEffect(() => setAssignee(assignedTo ?? ""), [assignedTo]);
   return (
@@ -38,12 +38,15 @@ export function ManagePanel({
           ...(message.trim() ? { message: message.trim() } : {}),
         };
         if (Object.keys(change).length === 0) {
-          setNotice("Nothing to save yet. Change the assignment or status, or write a message.");
+          setNotice({
+            text: "Nothing to save yet. Change the assignment or status, or write a message.",
+            tone: "neutral",
+          });
           return;
         }
         onSave(change);
         setMessage("");
-        setNotice("Saved. The student can see this update.");
+        setNotice({ text: "Saved. The student can see this update.", tone: "success" });
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -94,8 +97,12 @@ export function ManagePanel({
           <Save /> Save update
         </Button>
         {notice && (
-          <p role="status" className="text-xs text-sage-foreground">
-            {notice}
+          <p
+            role="status"
+            className={`feedback ${notice.tone === "success" ? "feedback-success" : "feedback-neutral"}`}
+          >
+            {notice.tone === "success" ? <CheckCircle2 /> : <Info />}
+            <span>{notice.text}</span>
           </p>
         )}
       </div>

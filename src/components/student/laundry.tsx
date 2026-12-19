@@ -98,14 +98,21 @@ export function LaundryPage() {
           </p>
         </div>
         {message && (
-          <p role="status" className="mt-4 text-sm text-sage-foreground">
-            {message}
+          <p role="status" className="feedback feedback-success mt-4">
+            <Check />
+            <span>{message}</span>
           </p>
         )}
       </section>
       <section className="mt-10">
         <h2 className="mb-4 text-lg font-bold">Your laundry sessions</h2>
         <div className="space-y-4">
+          {data.laundry.length === 0 && (
+            <p className="empty-state">
+              <WashingMachine />
+              You have no laundry sessions yet. Select an available machine above to get started.
+            </p>
+          )}
           {data.laundry.map((l) => {
             const ready = Boolean(now && now >= new Date(l.end));
             return (

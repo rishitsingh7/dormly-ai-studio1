@@ -22,7 +22,7 @@ export function Header() {
   const session = useDemoSession();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <header className="border-b border-border bg-background">
+    <header className="public-header border-b border-border bg-background">
       <div className="page-container flex h-22 items-center justify-between gap-6">
         <Brand />
         <nav aria-label="Main navigation" className="hidden items-center gap-9 text-sm md:flex">
@@ -36,6 +36,7 @@ export function Header() {
             <Link
               key={item.to}
               to={item.to}
+              aria-current={pathname === item.to ? "page" : undefined}
               className={
                 pathname === item.to
                   ? "font-semibold text-primary"

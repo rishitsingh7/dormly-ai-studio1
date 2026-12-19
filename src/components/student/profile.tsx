@@ -6,7 +6,7 @@ export function StudentProfile() {
   return (
     <main>
       <PageHeading title="My profile" description="Your place in the DORMLY community." />
-      <section className="max-w-3xl">
+      <section className="profile-panel max-w-3xl">
         <div className="flex flex-wrap items-center gap-5 border-b border-border pb-7">
           <span className="flex size-18 items-center justify-center rounded-full bg-sage text-sage-foreground">
             <GraduationCap size={33} />

@@ -12,41 +12,21 @@ import {
 import { Button } from "@/components/ui/button";
 import { useStudentData } from "./store";
 import { StatusBadge } from "./common";
-import { dashboardCounts, student, formatDate, formatTime } from "@/lib/student-data";
+import {
+  dashboardCounts,
+  student,
+  formatDate,
+  formatTime,
+  recentActivity,
+} from "@/lib/student-data";
 import lounge from "@/assets/lounge.png.asset.json";
 export function StudentHome() {
   const { data } = useStudentData();
   const counts = dashboardCounts(data);
-  const activities = [
-    ...data.complaints.flatMap((c) =>
-      c.updates.map((u) => ({
-        id: c.id,
-        text: u.text,
-        date: u.date,
-        title: c.title,
-        type: "complaint",
-      })),
-    ),
-    ...data.maintenance.map((m) => ({
-      id: m.id,
-      text: "Maintenance request submitted",
-      date: m.date,
-      title: m.category,
-      type: "maintenance",
-    })),
-    ...data.laundry.map((l) => ({
-      id: l.id,
-      text: l.collected ? "Laundry collected" : "Laundry session registered",
-      date: l.start,
-      title: `Machine ${l.machine}`,
-      type: "laundry",
-    })),
-  ]
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 5);
+  const activities = recentActivity(data, 5, "student");
   return (
     <main>
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      <div className="workspace-heading mb-7">
         <div>
           <p className="mb-2 text-xs font-medium text-muted-foreground">Your hostel, at a glance</p>
           <h1 className="text-3xl font-bold">Welcome back, {student.name.split(" ")[0]}.</h1>
@@ -106,7 +86,7 @@ export function StudentHome() {
             tone: "bg-accent text-accent-foreground",
           },
         ].map((item) => (
-          <article key={item.title} className="rounded-lg border border-border bg-card p-5">
+          <article key={item.title} className="stat-card border border-border bg-card">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs leading-5 text-muted-foreground">{item.title}</span>
               <span
@@ -170,7 +150,7 @@ export function StudentHome() {
               View all →
             </Link>
           </div>
-          <div className="divide-y divide-border rounded-lg border border-border bg-card">
+          <div className="record-list divide-y divide-border border border-border bg-card">
             {data.complaints.slice(0, 3).map((c) => (
               <Link
                 key={c.id}
@@ -178,7 +158,7 @@ export function StudentHome() {
                 params={{ id: c.id }}
                 className="flex flex-wrap items-center justify-between gap-3 p-5"
               >
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-medium">{c.title}</p>
                   <p className="mt-2 text-xs text-muted-foreground">
                     {c.id} · {formatDate(c.date)}
@@ -187,25 +167,39 @@ export function StudentHome() {
                 <StatusBadge status={c.status} />
               </Link>
             ))}
+            {data.complaints.length === 0 && (
+              <p className="empty-state border-0">
+                <MessageSquareText />
+                No complaints submitted yet.
+              </p>
+            )}
           </div>
         </section>
         <section>
           <h2 className="mb-4 text-lg font-bold">Recent activity</h2>
-          <ol className="space-y-5">
-            {activities.map((a, index) => (
-              <li key={`${a.id}-${index}`} className="flex gap-3">
-                <span className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
-                  <CircleCheck size={14} />
-                </span>
-                <div>
-                  <p className="text-xs leading-6">{a.text}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {a.title} · {formatDate(a.date)} {formatTime(a.date)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="activity-panel">
+            <ol className="space-y-4">
+              {activities.map((a, index) => (
+                <li key={`${a.id}-${index}`} className="flex gap-3">
+                  <span className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
+                    <CircleCheck size={14} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs leading-6">{a.text}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {a.id} · {a.title} · {formatDate(a.date)} {formatTime(a.date)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {activities.length === 0 && (
+              <p className="empty-state border-0">
+                <Clock3 />
+                No recent activity yet.
+              </p>
+            )}
+          </div>
         </section>
       </div>
     </main>

@@ -1,5 +1,14 @@
 import { useState, type ChangeEvent } from "react";
-import { ImagePlus, X } from "lucide-react";
+import {
+  AlertCircle,
+  CircleCheck,
+  Clock3,
+  Flag,
+  ImagePlus,
+  MessageSquareText,
+  UserCheck,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Attachment, Status } from "@/lib/student-data";
 export function PageHeading({
@@ -12,7 +21,7 @@ export function PageHeading({
   eyebrow?: string;
 }) {
   return (
-    <div className="mb-8">
+    <div className="page-heading mb-8">
       <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sage-foreground">
         {eyebrow}
       </p>
@@ -22,18 +31,22 @@ export function PageHeading({
   );
 }
 export function StatusBadge({ status }: { status: Status }) {
-  const tone =
+  const meta =
     status === "Resolved"
-      ? "bg-sage text-sage-foreground"
+      ? { cls: "status-resolved", icon: CircleCheck }
       : status === "Escalated"
-        ? "bg-accent text-accent-foreground"
-        : status === "In Progress" || status === "Assigned"
-          ? "bg-blue text-blue-foreground"
-          : "bg-gold text-gold-foreground";
+        ? { cls: "status-escalated", icon: Flag }
+        : status === "Assigned"
+          ? { cls: "status-assigned", icon: UserCheck }
+          : status === "In Progress"
+            ? { cls: "status-progress", icon: Clock3 }
+            : status === "Responded"
+              ? { cls: "status-responded", icon: MessageSquareText }
+              : { cls: "status-submitted", icon: Clock3 };
+  const Icon = meta.icon;
   return (
-    <span
-      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${tone}`}
-    >
+    <span className={`status-badge ${meta.cls}`}>
+      <Icon />
       {status}
     </span>
   );
@@ -46,7 +59,8 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>
-      typeof reader.result === "string" ? resolve(reader.result)
+      typeof reader.result === "string"
+        ? resolve(reader.result)
         : reject(new Error("Read failed"));
     reader.onerror = () => reject(new Error("Read failed"));
     reader.readAsDataURL(file);
@@ -147,7 +161,7 @@ export function PhotoInput({
       <label htmlFor="photo" className="mb-2 block text-sm font-medium">
         Photo attachment <span className="font-normal text-muted-foreground">(optional)</span>
       </label>
-      <div className="rounded-lg border border-dashed border-border bg-muted/40 p-4">
+      <div className="photo-upload rounded-lg border border-dashed border-border bg-muted/40 p-4">
         <div className="flex items-center gap-3">
           <ImagePlus size={20} className="shrink-0 text-muted-foreground" />
           <input
@@ -189,8 +203,9 @@ export function PhotoInput({
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-xs text-destructive">
-          {error}
+        <p role="alert" className="feedback feedback-error mt-2">
+          <AlertCircle />
+          <span>{error}</span>
         </p>
       )}
     </div>

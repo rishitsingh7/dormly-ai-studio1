@@ -73,7 +73,7 @@ export function AuthScreen({
   }
   return (
     <main className="page-container py-9 md:py-14">
-      <div className="grid overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-2">
+      <div className="auth-card grid overflow-hidden rounded-lg border border-border bg-card lg:grid-cols-2">
         <aside className="auth-aside relative hidden min-h-[680px] flex-col justify-between overflow-hidden p-12 lg:flex">
           <img
             src={lounge.url}
@@ -112,11 +112,8 @@ export function AuthScreen({
               ? "Two demo accounts. One connected community."
               : "Choose your role and log in with a demo account."}
           </p>
-          <div
-            className="mt-6 flex gap-2.5 rounded-md bg-muted p-3.5 text-xs leading-6 text-muted-foreground"
-            id="demo-notice"
-          >
-            <Info className="mt-1 size-4 shrink-0" />
+          <div className="feedback feedback-neutral mt-6" id="demo-notice">
+            <Info />
             <p>
               Demonstration prototype only. No real authentication or account creation. Use only the
               public demo credentials below. Refreshing ends the demo session.
@@ -204,8 +201,9 @@ export function AuthScreen({
                   </div>
                 </div>
                 {error && (
-                  <p id="login-error" role="alert" className="text-sm leading-6 text-destructive">
-                    {error}
+                  <p id="login-error" role="alert" className="feedback feedback-error">
+                    <Info />
+                    <span>{error}</span>
                   </p>
                 )}
                 <Button
@@ -231,12 +229,12 @@ export function AuthScreen({
                 ? "Account registration is not available. Try either preset account instead."
                 : "For evaluators: use the account that matches your selected role."}
             </p>
-            <div className="mt-3 divide-y divide-border">
+            <div className="auth-accounts mt-4">
               {(["student", "admin"] as const).map((accountRole) => {
                 const account = demoAccounts[accountRole];
                 const Icon = accountRole === "student" ? GraduationCap : Building2;
                 return (
-                  <div key={accountRole} className="py-4">
+                  <div key={accountRole} className="auth-account">
                     <h3 className="flex items-center gap-2 text-sm font-semibold">
                       <Icon size={17} className="text-muted-foreground" />
                       {account.label}

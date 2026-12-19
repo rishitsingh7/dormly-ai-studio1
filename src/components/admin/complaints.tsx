@@ -146,7 +146,8 @@ export function AdminComplaints() {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className="p-8 text-center text-sm text-muted-foreground">
+          <p className="empty-state border-0">
+            <Search />
             No complaints match your search or selected status.
           </p>
         )}
@@ -251,9 +252,9 @@ export function AdminComplaintDetails({ id }: { id: string }) {
             onSave={(change) => manage(c.id, change)}
           />
         </section>
-        <section>
+        <section className="activity-panel self-start">
           <h2 className="text-lg font-bold">Updates & progress</h2>
-          <ol className="mt-6 space-y-5 border-l border-border pl-5">
+          <ol className="progress-timeline mt-6 space-y-5 border-l border-border pl-5">
             {c.updates.map((u, i) => (
               <li key={`${u.date}-${i}`}>
                 <p className="text-xs text-muted-foreground">
@@ -281,7 +282,8 @@ export function AdminEscalated() {
         description="Complaints students asked you to look at again. Review, respond and move them forward."
       />
       {escalated.length === 0 && (
-        <p className="rounded-lg border border-border bg-card p-8 text-sm text-muted-foreground">
+        <p className="empty-state">
+          <EyeOff />
           No complaints are escalated right now.
         </p>
       )}

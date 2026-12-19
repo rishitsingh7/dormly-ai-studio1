@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Send, ShieldCheck, UserRound, Search, ArrowLeft, ArrowUpRight } from "lucide-react";
+import {
+  AlertCircle,
+  Send,
+  ShieldCheck,
+  UserRound,
+  Search,
+  ArrowLeft,
+  ArrowUpRight,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStudentData } from "./store";
 import { PageHeading, PhotoInput, StatusBadge } from "./common";
@@ -33,7 +41,7 @@ export function ComplaintForm() {
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_280px]">
         <form
           noValidate
-          className="student-form"
+          className="student-form workspace-panel"
           onSubmit={async (event) => {
             event.preventDefault();
             if (busy) return;
@@ -63,8 +71,15 @@ export function ComplaintForm() {
             await navigate({ to: "/student-dashboard/track-complaints" });
           }}
         >
+          <div className="form-intro">
+            <h2>Complaint details</h2>
+            <p>Fields marked with * are required so the warden can act on your concern quickly.</p>
+          </div>
           <label htmlFor="complaint-title">
             Complaint title
+            <span aria-hidden="true" className="required-marker">
+              *
+            </span>
             <input
               id="complaint-title"
               value={title}
@@ -76,6 +91,9 @@ export function ComplaintForm() {
           </label>
           <label htmlFor="category">
             Category
+            <span aria-hidden="true" className="required-marker">
+              *
+            </span>
             <select
               id="category"
               aria-label="Category"
@@ -91,6 +109,9 @@ export function ComplaintForm() {
           </label>
           <label htmlFor="description">
             Description
+            <span aria-hidden="true" className="required-marker">
+              *
+            </span>
             <textarea
               id="description"
               className="auth-input mt-2"
@@ -130,8 +151,9 @@ export function ComplaintForm() {
             </p>
           </fieldset>
           {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
+            <p role="alert" className="feedback feedback-error">
+              <AlertCircle />
+              <span>{error}</span>
             </p>
           )}
           <div className="flex flex-wrap gap-3">
@@ -144,7 +166,7 @@ export function ComplaintForm() {
             </Button>
           </div>
         </form>
-        <aside className="border-l border-border pl-6">
+        <aside className="form-guidance">
           <ShieldCheck size={25} className="text-sage-foreground" />
           <h2 className="mt-4 text-base font-bold">Your voice, your choice.</h2>
           <p className="mt-3 text-sm leading-7 text-muted-foreground">
@@ -253,7 +275,8 @@ export function TrackComplaints() {
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className="p-8 text-center text-sm text-muted-foreground">
+          <p className="empty-state border-0">
+            <Search />
             No complaints match your search or selected status.
           </p>
         )}
@@ -324,6 +347,14 @@ export function ComplaintDetails({ id }: { id: string }) {
               </figcaption>
             </figure>
           )}
+          {(c.status === "Escalated" || c.escalationReason) && (
+            <div className="mt-6 rounded-lg bg-accent p-4 text-accent-foreground">
+              <h3 className="text-xs font-bold uppercase tracking-wider">Reason for escalation</h3>
+              <p className="mt-2 text-sm leading-7">
+                {c.escalationReason ?? "No reason was given by the student."}
+              </p>
+            </div>
+          )}
           <div className="mt-8 border-y border-border py-5">
             <h3 className="text-sm font-bold">
               {c.anonymous ? "Your anonymity status" : "Submission identity"}
@@ -370,9 +401,9 @@ export function ComplaintDetails({ id }: { id: string }) {
             </div>
           )}
         </section>
-        <section>
+        <section className="activity-panel self-start">
           <h2 className="text-lg font-bold">Updates & progress</h2>
-          <ol className="mt-6 space-y-5 border-l border-border pl-5">
+          <ol className="progress-timeline mt-6 space-y-5 border-l border-border pl-5">
             {c.updates.map((u, i) => (
               <li key={`${u.date}-${i}`}>
                 <p className="text-xs text-muted-foreground">

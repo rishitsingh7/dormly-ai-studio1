@@ -6,7 +6,7 @@ export const features = [
     title: "Complaint Management",
     description: "A clear channel to raise concerns and keep every conversation in one place.",
     detail:
-      "Students will be able to submit hostel concerns with context and attachments. Wardens will have a structured view to review, assign, and respond to each complaint.",
+      "Students can submit hostel concerns with descriptions and optional photo attachments. Wardens get a structured queue to review, assign teams, update status, and respond to each complaint.",
     icon: MessageSquareText,
     tone: "bg-accent text-accent-foreground",
   },
@@ -15,7 +15,7 @@ export const features = [
     title: "Smart Laundry Management",
     description: "Less waiting, more living. A smarter way to plan your laundry day.",
     detail:
-      "Students will be able to see laundry availability and organize their laundry schedule. Administrators will have a central view of laundry requests and operations.",
+      "Students can check live machine availability, register 45-minute cycles, and track collection reminders. Administrators get a central view of active and completed laundry sessions.",
     icon: WashingMachine,
     tone: "bg-blue text-blue-foreground",
   },
@@ -24,7 +24,7 @@ export const features = [
     title: "Anonymous Complaints & Escalation",
     description: "Your voice matters. Raise sensitive concerns with confidence.",
     detail:
-      "A dedicated channel will let students raise sensitive concerns anonymously, with an escalation process for issues that need further attention.",
+      "Students can submit sensitive concerns anonymously—hiding their name from other students while keeping it visible to the warden—and escalate unresolved issues with a reason for priority review.",
     icon: ShieldCheck,
     tone: "bg-sage text-sage-foreground",
   },
@@ -33,7 +33,7 @@ export const features = [
     title: "Complaint Status Tracking",
     description: "Stay in the loop, from the first report to the final resolution.",
     detail:
-      "Students will be able to follow the progress of their complaints. Clear status updates will connect students and wardens throughout the resolution process.",
+      "Students can search, filter, and follow every complaint from submission through assignment, progress, response, escalation, and resolution with a shared timestamped timeline.",
     icon: CircleCheck,
     tone: "bg-gold text-gold-foreground",
   },
@@ -42,7 +42,7 @@ export const features = [
     title: "Maintenance Requests",
     description: "From a leaky tap to a broken light, make room for quick fixes.",
     detail:
-      "Students will be able to report room and shared-space maintenance needs. Wardens will be able to organize requests and coordinate the work needed.",
+      "Students can report room and shared-space repairs with categories, descriptions, and optional photos. Wardens can assign maintenance teams, update statuses, and leave remarks.",
     icon: Wrench,
     tone: "bg-accent text-accent-foreground",
   },

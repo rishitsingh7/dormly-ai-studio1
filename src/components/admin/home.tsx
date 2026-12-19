@@ -72,14 +72,16 @@ export function AdminHome() {
     .slice(0, 4);
   return (
     <main>
-      <div className="mb-7">
-        <p className="mb-2 text-xs font-medium text-muted-foreground">
-          {admin.hostel}, at a glance
-        </p>
-        <h1 className="text-3xl font-bold">Welcome back, {admin.name}.</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Everything students have raised, in one calm place.
-        </p>
+      <div className="workspace-heading mb-7">
+        <div>
+          <p className="mb-2 text-xs font-medium text-muted-foreground">
+            {admin.hostel}, at a glance
+          </p>
+          <h1 className="text-3xl font-bold">Welcome back, {admin.name}.</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Everything students have raised, in one calm place.
+          </p>
+        </div>
       </div>
       <section
         aria-label="Hostel statistics"
@@ -89,7 +91,7 @@ export function AdminHome() {
           <Link
             key={item.title}
             to={item.to}
-            className="feature-card rounded-lg border border-border bg-card p-5"
+            className="stat-card feature-card border border-border bg-card"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs leading-5 text-muted-foreground">{item.title}</span>
@@ -111,7 +113,7 @@ export function AdminHome() {
               View all →
             </Link>
           </div>
-          <div className="divide-y divide-border rounded-lg border border-border bg-card">
+          <div className="record-list divide-y divide-border border border-border bg-card">
             {attention.map((c) => (
               <Link
                 key={c.id}
@@ -132,7 +134,8 @@ export function AdminHome() {
               </Link>
             ))}
             {attention.length === 0 && (
-              <p className="p-6 text-sm text-muted-foreground">
+              <p className="empty-state border-0">
+                <CircleCheck />
                 No new or escalated complaints right now.
               </p>
             )}
@@ -140,27 +143,44 @@ export function AdminHome() {
         </section>
         <section>
           <h2 className="mb-4 text-lg font-bold">Recent activity</h2>
-          <ol className="space-y-5">
-            {recentActivity(data).map((a, index) => (
-              <li key={`${a.id}-${index}`} className="flex gap-3">
-                <span className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
-                  <CircleCheck size={14} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs leading-6">{a.text}</p>
-                  <p className="mt-1 text-[11px] text-muted-foreground">
-                    {a.id} · {a.title} · {formatDate(a.date)} {formatTime(a.date)}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="activity-panel">
+            <ol className="space-y-4">
+              {recentActivity(data).map((a, index) => (
+                <li key={`${a.id}-${index}`} className="flex gap-3">
+                  <span className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-sage text-sage-foreground">
+                    <CircleCheck size={14} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs leading-6">{a.text}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {a.id} · {a.title} · {formatDate(a.date)} {formatTime(a.date)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {recentActivity(data).length === 0 && (
+              <p className="empty-state border-0">
+                <Clock3 />
+                No recent activity yet.
+              </p>
+            )}
+          </div>
         </section>
       </div>
-      <div className="mt-8 border-t border-border pt-6">
+      <div className="reset-panel mt-8">
+        <div>
+          <h2>Demo data controls</h2>
+          <p>
+            Restore the original sample complaints, maintenance requests, and laundry sessions in
+            this browser.
+          </p>
+        </div>
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="outline" disabled={!ready}>Reset Demo Data</Button>
+            <Button variant="outline" disabled={!ready}>
+              Reset Demo Data
+            </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -168,7 +188,8 @@ export function AdminHome() {
               <AlertDialogDescription>
                 This replaces all shared demo complaints, maintenance requests, laundry sessions,
                 and their history with the original sample records in this browser. Both dashboards
-                will show the reset records. This cannot be undone. Your login and profiles stay unchanged.
+                will show the reset records. This cannot be undone. Your login and profiles stay
+                unchanged.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
