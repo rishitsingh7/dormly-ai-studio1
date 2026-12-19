@@ -304,6 +304,9 @@
   padding-top: 12px;
   resize: vertical;
 }
+.student-form .manage-textarea {
+  min-height: 90px;
+}
 .student-table {
   width: 100%;
   border-collapse: collapse;

@@ -15,7 +15,7 @@ import {
   type Attachment,
 } from "@/lib/student-data";
 export function ComplaintForm() {
-  const { setData } = useStudentData();
+  const { setData, ready } = useStudentData();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("");
@@ -37,6 +37,10 @@ export function ComplaintForm() {
           onSubmit={async (event) => {
             event.preventDefault();
             if (busy) return;
+            if (!ready) {
+              setError("Demo records are still loading. Please try again in a moment.");
+              return;
+            }
             if (!title.trim() || !category || !description.trim()) {
               setError("Please provide a complaint title, category, and description.");
               return;
@@ -131,9 +135,9 @@ export function ComplaintForm() {
             </p>
           )}
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || !ready}>
               <Send />
-              {busy ? "Submitting…" : "Submit complaint"}
+              {busy ? "Submitting…" : !ready ? "Loading…" : "Submit complaint"}
             </Button>
             <Button asChild variant="outline">
               <Link to="/student-dashboard/track-complaints">View my complaints</Link>
@@ -200,7 +204,7 @@ export function TrackComplaints() {
           </Link>
         </Button>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <div className="table-container overflow-x-auto rounded-lg border border-border bg-card">
         <table className="student-table">
           <thead>
             <tr>
@@ -214,24 +218,34 @@ export function TrackComplaints() {
           <tbody>
             {filtered.map((c) => (
               <tr key={c.id}>
-                <td className="whitespace-nowrap text-xs text-muted-foreground">{c.id}</td>
-                <td>
-                  <Link
-                    className="font-medium text-foreground hover:text-primary"
-                    to="/student-dashboard/complaint/$id"
-                    params={{ id: c.id }}
-                  >
-                    {c.title}
-                  </Link>
-                  <p className="mt-1 text-xs text-muted-foreground">{c.category}</p>
+                <td
+                  data-label="Complaint ID"
+                  className="whitespace-nowrap text-xs text-muted-foreground"
+                >
+                  {c.id}
                 </td>
-                <td className="whitespace-nowrap text-xs text-muted-foreground">
+                <td data-label="Complaint">
+                  <div>
+                    <Link
+                      className="font-medium text-foreground hover:text-primary"
+                      to="/student-dashboard/complaint/$id"
+                      params={{ id: c.id }}
+                    >
+                      {c.title}
+                    </Link>
+                    <p className="mt-1 text-xs text-muted-foreground">{c.category}</p>
+                  </div>
+                </td>
+                <td
+                  data-label="Submitted"
+                  className="whitespace-nowrap text-xs text-muted-foreground"
+                >
                   {formatDate(c.date)}
                 </td>
-                <td>
+                <td data-label="Status">
                   <StatusBadge status={c.status} />
                 </td>
-                <td className="text-xs text-muted-foreground">
+                <td data-label="Identity" className="text-xs text-muted-foreground">
                   {c.anonymous ? "Anonymous" : "Named"}
                 </td>
               </tr>

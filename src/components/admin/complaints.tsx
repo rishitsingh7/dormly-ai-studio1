@@ -69,7 +69,7 @@ export function AdminComplaints() {
           ))}
         </select>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <div className="table-container overflow-x-auto rounded-lg border border-border bg-card">
         <table className="student-table">
           <thead>
             <tr>
@@ -85,37 +85,52 @@ export function AdminComplaints() {
           <tbody>
             {filtered.map((c) => (
               <tr key={c.id}>
-                <td className="whitespace-nowrap text-xs text-muted-foreground">{c.id}</td>
-                <td className="min-w-64">
-                  <Link
-                    className="font-medium text-foreground hover:text-primary"
-                    to="/admin-dashboard/complaint/$id"
-                    params={{ id: c.id }}
-                  >
-                    {c.title}
-                  </Link>
-                  <p className="mt-1 text-xs text-muted-foreground">{c.category}</p>
-                  <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground">
-                    {c.description}
-                  </p>
+                <td
+                  data-label="Complaint ID"
+                  className="whitespace-nowrap text-xs text-muted-foreground"
+                >
+                  {c.id}
                 </td>
-                <td className="whitespace-nowrap">
-                  <p className="text-sm">{complaintIdentity(c, "warden")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {findStudent(c.studentId)?.room ?? c.studentId}
-                  </p>
-                  {c.anonymous && <AnonymousTag />}
+                <td data-label="Complaint" className="min-w-64">
+                  <div>
+                    <Link
+                      className="font-medium text-foreground hover:text-primary"
+                      to="/admin-dashboard/complaint/$id"
+                      params={{ id: c.id }}
+                    >
+                      {c.title}
+                    </Link>
+                    <p className="mt-1 text-xs text-muted-foreground">{c.category}</p>
+                    <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted-foreground">
+                      {c.description}
+                    </p>
+                  </div>
                 </td>
-                <td className="whitespace-nowrap text-xs text-muted-foreground">
+                <td data-label="Student" className="whitespace-nowrap">
+                  <div>
+                    <p className="text-sm">{complaintIdentity(c, "warden")}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {findStudent(c.studentId)?.room ?? c.studentId}
+                    </p>
+                    {c.anonymous && <AnonymousTag />}
+                  </div>
+                </td>
+                <td
+                  data-label="Submitted"
+                  className="whitespace-nowrap text-xs text-muted-foreground"
+                >
                   {formatDate(c.date)}
                 </td>
-                <td className="whitespace-nowrap text-xs text-muted-foreground">
+                <td
+                  data-label="Assigned to"
+                  className="whitespace-nowrap text-xs text-muted-foreground"
+                >
                   {c.assignedTo ?? "Not assigned"}
                 </td>
-                <td>
+                <td data-label="Status">
                   <StatusBadge status={c.status} />
                 </td>
-                <td>
+                <td data-label="Action">
                   <Button asChild size="sm" variant="outline">
                     <Link
                       to="/admin-dashboard/complaint/$id"

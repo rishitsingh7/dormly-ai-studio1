@@ -235,4 +235,51 @@ describe("DORMLY shared admin and student records", () => {
       false,
     );
   });
+  it("removes an existing complaint or maintenance assignment and records it in the timeline", () => {
+    const unassignedComplaint = manageComplaint(
+      initialStudentData(),
+      "CMP-1006",
+      { assignedTo: "" },
+      now,
+    ).complaints.find((c) => c.id === "CMP-1006");
+    expect(unassignedComplaint?.assignedTo).toBeUndefined();
+    expect(unassignedComplaint?.updates.at(-1)).toEqual({
+      date: now,
+      text: "Assignment removed (was IT support team).",
+      from: "warden",
+    });
+
+    const unassignedMaintenance = manageMaintenance(
+      initialStudentData(),
+      "MNT-1001",
+      { assignedTo: "" },
+      now,
+    ).maintenance.find((m) => m.id === "MNT-1001");
+    expect(unassignedMaintenance?.assignedTo).toBeUndefined();
+    expect(unassignedMaintenance?.remarks.at(-1)).toEqual({
+      date: now,
+      text: "Assignment removed (was Plumbing team).",
+      from: "warden",
+    });
+  });
+  it("generates unique IDs without colliding after record deletion", () => {
+    const base = initialStudentData();
+    const withDeleted = {
+      complaints: base.complaints.filter((c) => c.id !== "CMP-1005"),
+      maintenance: base.maintenance.filter((m) => m.id !== "MNT-1001"),
+      laundry: base.laundry.filter((l) => l.id !== "LND-1001"),
+    };
+    expect(
+      addComplaint(
+        withDeleted,
+        { title: "After delete", category: "Other", description: "Details", anonymous: false },
+        now,
+      ).complaints[0]?.id,
+    ).toBe("CMP-1009");
+    expect(
+      addMaintenance(withDeleted, { category: "Other", description: "Details" }, now).maintenance[0]
+        ?.id,
+    ).toBe("MNT-1003");
+    expect(addLaundry(withDeleted, 1, now).laundry[0]?.id).toBe("LND-1003");
+  });
 });

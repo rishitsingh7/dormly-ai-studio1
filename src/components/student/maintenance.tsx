@@ -10,7 +10,7 @@ import {
   type Attachment,
 } from "@/lib/student-data";
 export function MaintenancePage() {
-  const { data, setData } = useStudentData();
+  const { data, setData, ready } = useStudentData();
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [attachment, setAttachment] = useState<Attachment>();
@@ -31,6 +31,10 @@ export function MaintenancePage() {
             onSubmit={(event) => {
               event.preventDefault();
               setMessage("");
+              if (!ready) {
+                setError("Demo records are still loading. Please try again in a moment.");
+                return;
+              }
               if (!category || !description.trim()) {
                 setError("Please choose a category and describe the maintenance issue.");
                 return;
@@ -87,9 +91,9 @@ export function MaintenancePage() {
                 {error}
               </p>
             )}
-            <Button type="submit" className="justify-self-start">
+            <Button type="submit" disabled={!ready} className="justify-self-start">
               <Send />
-              Submit maintenance request
+              {ready ? "Submit maintenance request" : "Loading…"}
             </Button>
             <p className="text-xs leading-6 text-muted-foreground">
               Prototype only. This request appears in the Admin/Warden demo, not with a real

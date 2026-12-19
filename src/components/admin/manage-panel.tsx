@@ -34,7 +34,7 @@ export function ManagePanel({
         event.preventDefault();
         const change: AdminChange = {
           ...(nextStatus !== status ? { status: nextStatus } : {}),
-          ...(assignee && assignee !== (assignedTo ?? "") ? { assignedTo: assignee } : {}),
+          ...(assignee !== (assignedTo ?? "") ? { assignedTo: assignee } : {}),
           ...(message.trim() ? { message: message.trim() } : {}),
         };
         if (Object.keys(change).length === 0) {
@@ -82,8 +82,7 @@ export function ManagePanel({
         {messageLabel}
         <textarea
           id={`${uid}-message`}
-          className="auth-input mt-2"
-          style={{ minHeight: 90 }}
+          className="auth-input manage-textarea mt-2"
           maxLength={1000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}

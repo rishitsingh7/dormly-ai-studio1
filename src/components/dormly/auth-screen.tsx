@@ -62,7 +62,7 @@ export function AuthScreen({
       setBusy(false);
     }
   }
-  function useAccount(nextRole: Role) {
+  function applyDemoAccount(nextRole: Role) {
     const account = demoAccounts[nextRole];
     setRole(nextRole);
     setEmail(account.email);
@@ -266,7 +266,7 @@ export function AuthScreen({
                         disabled={busy}
                         className="mt-2 h-auto px-0 py-1 text-xs"
                         type="button"
-                        onClick={() => useAccount(accountRole)}
+                        onClick={() => applyDemoAccount(accountRole)}
                       >
                         Use {accountRole === "student" ? "Student" : "Admin/Warden"} demo{" "}
                         <ArrowRight />

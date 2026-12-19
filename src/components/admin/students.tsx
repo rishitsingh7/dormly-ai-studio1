@@ -10,7 +10,7 @@ export function AdminStudents() {
         title="Student management"
         description="Residents in this demonstration, with their hostel details and current activity."
       />
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <div className="table-container overflow-x-auto rounded-lg border border-border bg-card">
         <table className="student-table">
           <thead>
             <tr>
@@ -26,21 +26,31 @@ export function AdminStudents() {
           <tbody>
             {demoStudents.map((s) => (
               <tr key={s.studentId}>
-                <td className="whitespace-nowrap">
-                  <p className="font-medium">{s.name}</p>
-                  <p className="text-xs text-muted-foreground">{s.studentId}</p>
+                <td data-label="Student" className="whitespace-nowrap">
+                  <div>
+                    <p className="font-medium">{s.name}</p>
+                    <p className="text-xs text-muted-foreground">{s.studentId}</p>
+                  </div>
                 </td>
-                <td className="whitespace-nowrap text-xs">{s.email}</td>
-                <td className="whitespace-nowrap text-xs">
+                <td data-label="Email" className="whitespace-nowrap text-xs">
+                  {s.email}
+                </td>
+                <td data-label="Hostel & room" className="whitespace-nowrap text-xs">
                   {s.hostel} · {s.room}
                 </td>
-                <td className="whitespace-nowrap text-xs">
-                  {s.course}
-                  <p className="text-muted-foreground">{s.year}</p>
+                <td data-label="Course" className="whitespace-nowrap text-xs">
+                  <div>
+                    <p>{s.course}</p>
+                    <p className="text-muted-foreground">{s.year}</p>
+                  </div>
                 </td>
-                <td>{data.complaints.filter((c) => c.studentId === s.studentId).length}</td>
-                <td>{data.maintenance.filter((m) => m.studentId === s.studentId).length}</td>
-                <td>
+                <td data-label="Complaints">
+                  {data.complaints.filter((c) => c.studentId === s.studentId).length}
+                </td>
+                <td data-label="Maintenance">
+                  {data.maintenance.filter((m) => m.studentId === s.studentId).length}
+                </td>
+                <td data-label="Active laundry">
                   {data.laundry.filter((l) => l.studentId === s.studentId && !l.collected).length}
                 </td>
               </tr>

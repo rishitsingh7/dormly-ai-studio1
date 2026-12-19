@@ -391,6 +391,18 @@ export function adminCounts(state: StudentState) {
 export function machineAvailable(state: StudentState, machine: number) {
   return !state.laundry.some((l) => l.machine === machine && !l.collected);
 }
+function nextRecordId(prefix: string, records: readonly { id: string }[], start = 1001) {
+  const pattern = new RegExp(`^${prefix}-(\\d+)$`);
+  let max = start - 1;
+  for (const record of records) {
+    const match = pattern.exec(record.id);
+    if (match?.[1]) {
+      const value = Number.parseInt(match[1], 10);
+      if (Number.isFinite(value) && value > max) max = value;
+    }
+  }
+  return `${prefix}-${max + 1}`;
+}
 export function addComplaint(
   state: StudentState,
   input: Omit<Complaint, "id" | "date" | "status" | "updates" | "studentName" | "studentId">,
@@ -398,7 +410,7 @@ export function addComplaint(
 ): StudentState {
   const complaint: Complaint = {
     ...input,
-    id: `CMP-${1001 + state.complaints.length}`,
+    id: nextRecordId("CMP", state.complaints),
     date: now,
     status: "Submitted",
     studentName: student.name,
@@ -446,7 +458,7 @@ export function escalateComplaint(
 export function addLaundry(state: StudentState, machine: number, now: string): StudentState {
   if (![1, 2, 3, 4].includes(machine) || !machineAvailable(state, machine)) return state;
   const booking: Laundry = {
-    id: `LND-${1001 + state.laundry.length}`,
+    id: nextRecordId("LND", state.laundry),
     machine,
     start: now,
     end: new Date(new Date(now).getTime() + 45 * 60000).toISOString(),
@@ -477,7 +489,7 @@ export function addMaintenance(
     maintenance: [
       {
         ...input,
-        id: `MNT-${1001 + state.maintenance.length}`,
+        id: nextRecordId("MNT", state.maintenance),
         date: now,
         status: "Submitted",
         studentName: student.name,
@@ -497,10 +509,18 @@ function applyAdminChange(
   messageLabel: string,
 ) {
   const notes: Update[] = [];
-  const assignee = change.assignedTo?.trim();
-  const reassigned = Boolean(assignee) && assignee !== record.assignedTo;
+  const hasAssigneeChange = change.assignedTo !== undefined;
+  const assignee = change.assignedTo?.trim() ?? "";
+  const removedAssignment = hasAssigneeChange && !assignee && Boolean(record.assignedTo);
+  const reassigned = hasAssigneeChange && Boolean(assignee) && assignee !== record.assignedTo;
   let status = change.status ?? record.status;
-  if (reassigned) {
+  if (removedAssignment) {
+    notes.push({
+      date: now,
+      text: `Assignment removed (was ${record.assignedTo}).`,
+      from: "warden",
+    });
+  } else if (reassigned) {
     notes.push({ date: now, text: `Assigned to ${assignee}.`, from: "warden" });
     if (!change.status && record.status === "Submitted") status = "Assigned";
   }
@@ -508,7 +528,12 @@ function applyAdminChange(
     notes.push({ date: now, text: `Status updated to ${status}.`, from: "warden" });
   const message = change.message?.trim();
   if (message) notes.push({ date: now, text: `${messageLabel}: ${message}`, from: "warden" });
-  return { status, notes, ...(reassigned && assignee ? { assignedTo: assignee } : {}) };
+  return {
+    status,
+    notes,
+    removedAssignment,
+    ...(reassigned && assignee ? { assignedTo: assignee } : {}),
+  };
 }
 export function manageComplaint(
   state: StudentState,
@@ -520,8 +545,18 @@ export function manageComplaint(
     ...state,
     complaints: state.complaints.map((c) => {
       if (c.id !== id) return c;
-      const { notes, ...next } = applyAdminChange(c, change, now, "Warden response");
-      return notes.length ? { ...c, ...next, updates: [...c.updates, ...notes] } : c;
+      const { notes, removedAssignment, ...next } = applyAdminChange(
+        c,
+        change,
+        now,
+        "Warden response",
+      );
+      if (!notes.length) return c;
+      if (removedAssignment) {
+        const { assignedTo: _removed, ...rest } = c;
+        return { ...rest, ...next, updates: [...c.updates, ...notes] };
+      }
+      return { ...c, ...next, updates: [...c.updates, ...notes] };
     }),
   };
 }
@@ -535,8 +570,18 @@ export function manageMaintenance(
     ...state,
     maintenance: state.maintenance.map((m) => {
       if (m.id !== id) return m;
-      const { notes, ...next } = applyAdminChange(m, change, now, "Warden remark");
-      return notes.length ? { ...m, ...next, remarks: [...m.remarks, ...notes] } : m;
+      const { notes, removedAssignment, ...next } = applyAdminChange(
+        m,
+        change,
+        now,
+        "Warden remark",
+      );
+      if (!notes.length) return m;
+      if (removedAssignment) {
+        const { assignedTo: _removed, ...rest } = m;
+        return { ...rest, ...next, remarks: [...m.remarks, ...notes] };
+      }
+      return { ...m, ...next, remarks: [...m.remarks, ...notes] };
     }),
   };
 }

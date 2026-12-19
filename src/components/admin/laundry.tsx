@@ -55,7 +55,7 @@ export function AdminLaundry() {
         Registered sessions{" "}
         <span className="text-sm font-normal text-muted-foreground">· {active.length} active</span>
       </h2>
-      <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <div className="table-container overflow-x-auto rounded-lg border border-border bg-card">
         <table className="student-table">
           <thead>
             <tr>
@@ -74,21 +74,36 @@ export function AdminLaundry() {
               const canReopen = machineAvailable(data, l.machine);
               return (
                 <tr key={l.id}>
-                  <td className="whitespace-nowrap text-xs text-muted-foreground">{l.id}</td>
-                  <td className="whitespace-nowrap font-medium">Machine {l.machine}</td>
-                  <td className="whitespace-nowrap">
-                    <p>{l.studentName}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {findStudent(l.studentId)?.room ?? l.studentId}
-                    </p>
+                  <td
+                    data-label="Session"
+                    className="whitespace-nowrap text-xs text-muted-foreground"
+                  >
+                    {l.id}
                   </td>
-                  <td className="whitespace-nowrap text-xs text-muted-foreground">
+                  <td data-label="Machine" className="whitespace-nowrap font-medium">
+                    Machine {l.machine}
+                  </td>
+                  <td data-label="Student" className="whitespace-nowrap">
+                    <div>
+                      <p>{l.studentName}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {findStudent(l.studentId)?.room ?? l.studentId}
+                      </p>
+                    </div>
+                  </td>
+                  <td
+                    data-label="Start time"
+                    className="whitespace-nowrap text-xs text-muted-foreground"
+                  >
                     {formatDate(l.start)} · {formatTime(l.start)}
                   </td>
-                  <td className="whitespace-nowrap text-xs text-muted-foreground">
+                  <td
+                    data-label="Completion"
+                    className="whitespace-nowrap text-xs text-muted-foreground"
+                  >
                     {formatTime(l.end)}
                   </td>
-                  <td>
+                  <td data-label="Collection">
                     <span
                       className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${l.collected ? "bg-sage text-sage-foreground" : ready ? "bg-accent text-accent-foreground" : "bg-blue text-blue-foreground"}`}
                     >
@@ -99,7 +114,7 @@ export function AdminLaundry() {
                           : "Washing in progress"}
                     </span>
                   </td>
-                  <td>
+                  <td data-label="Update">
                     {l.collected ? (
                       <Button
                         size="sm"

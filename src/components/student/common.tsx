@@ -38,6 +38,76 @@ export function StatusBadge({ status }: { status: Status }) {
     </span>
   );
 }
+const MAX_SOURCE_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_ENCODED_PHOTO_LENGTH = 750_000;
+const ACCEPTED_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === "string" ? resolve(reader.result)
+        : reject(new Error("Read failed"));
+    reader.onerror = () => reject(new Error("Read failed"));
+    reader.readAsDataURL(file);
+  });
+}
+
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Image load failed"));
+    image.src = url;
+  });
+}
+
+async function compressImageForStorage(file: File): Promise<string> {
+  // Preserve already compact files (including transparent PNGs) as-is.
+  if (file.size <= 250 * 1024) {
+    const direct = await readFileAsDataUrl(file);
+    if (direct.length <= MAX_ENCODED_PHOTO_LENGTH) return direct;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(objectUrl);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Canvas unavailable");
+    }
+
+    const attempts = [
+      { maxDim: 1280, quality: 0.82 },
+      { maxDim: 1280, quality: 0.68 },
+      { maxDim: 960, quality: 0.62 },
+      { maxDim: 800, quality: 0.5 },
+    ];
+
+    for (const { maxDim, quality } of attempts) {
+      const scale = Math.min(1, maxDim / Math.max(image.naturalWidth, image.naturalHeight, 1));
+      const width = Math.max(1, Math.round(image.naturalWidth * scale));
+      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      canvas.width = width;
+      canvas.height = height;
+      // Fill with white so transparent PNGs compress cleanly to JPEG.
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+
+      const candidate = canvas.toDataURL("image/jpeg", quality);
+      if (candidate.length <= MAX_ENCODED_PHOTO_LENGTH) {
+        return candidate;
+      }
+    }
+
+    throw new Error("Image too large after compression");
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function PhotoInput({
   attachment,
   onChange,
@@ -46,29 +116,30 @@ export function PhotoInput({
   onChange: (attachment: Attachment | undefined) => void;
 }) {
   const [error, setError] = useState("");
+  const [processing, setProcessing] = useState(false);
   async function select(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setError("");
     if (!file) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 5 * 1024 * 1024
-    ) {
+    if (!ACCEPTED_PHOTO_TYPES.includes(file.type) || file.size > MAX_SOURCE_PHOTO_BYTES) {
       setError("Choose a JPG, PNG, or WebP photo under 5 MB.");
       event.target.value = "";
       return;
     }
+    setProcessing(true);
     try {
-      const url = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () =>
-          typeof reader.result === "string" ? resolve(reader.result) : reject();
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const url = await compressImageForStorage(file);
       onChange({ name: file.name, url });
-    } catch {
-      setError("This photo could not be read. Please choose another.");
+    } catch (err) {
+      const tooLarge = err instanceof Error && err.message.includes("too large");
+      setError(
+        tooLarge
+          ? "This photo is still too large to save reliably in browser storage. Please choose a smaller image."
+          : "This photo could not be processed. Please choose another JPG, PNG, or WebP image.",
+      );
+      event.target.value = "";
+    } finally {
+      setProcessing(false);
     }
   }
   return (
@@ -83,11 +154,16 @@ export function PhotoInput({
             id="photo"
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            disabled={processing}
             className="min-w-0 text-xs"
             onChange={select}
           />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">JPG, PNG, or WebP · Up to 5 MB</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {processing
+            ? "Optimizing photo for browser storage…"
+            : "JPG, PNG, or WebP · Up to 5 MB (automatically resized for browser storage)"}
+        </p>
         {attachment && (
           <div className="mt-4 flex items-center gap-3">
             <img
