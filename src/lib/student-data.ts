@@ -94,19 +94,24 @@ export const authorities = [
   "Floor coordinator",
 ] as const;
 export const complaintCategories = [
-  "Cleanliness",
-  "Water Supply",
-  "Electricity",
-  "Wi-Fi",
-  "Security",
-  "Other",
+  "Food and Mess",
+  "Hostel Cleanliness",
+  "Warden / Staff Behaviour",
+  "Security and Safety",
+  "Noise and Disturbance",
+  "Hostel Rules and Administration",
+  "Wi-Fi and Internet",
+  "Other Complaints",
 ] as const;
 export const maintenanceCategories = [
-  "Electrical",
-  "Plumbing",
-  "Furniture",
-  "Wi-Fi",
-  "Other",
+  "Electrical Issues",
+  "Plumbing and Water Supply",
+  "Furniture Repairs",
+  "Door and Window Repairs",
+  "Bathroom Repairs",
+  "Air Conditioning and Fans",
+  "Washing Machine Issues",
+  "Other Repairs",
 ] as const;
 export const statuses = [
   "Submitted",

@@ -73,7 +73,10 @@ export function MaintenancePage() {
           >
             <div className="form-intro">
               <h2>Repair details</h2>
-              <p>Fields marked with * are required to route your request to the right team.</p>
+              <p>
+                Fields marked with * are required. Choose a category for physical repairs,
+                equipment, or infrastructure issues to route your request to the right team.
+              </p>
             </div>
             <label htmlFor="maintenance-category">
               Category

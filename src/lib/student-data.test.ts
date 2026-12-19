@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parsePrototypeData } from "./prototype-storage";
 import {
   addComplaint,
   addLaundry,
@@ -26,14 +27,16 @@ import {
 const own = (state: ReturnType<typeof initialStudentData>) => ownRecords(state, student.studentId);
 const now = "2026-12-10T12:00:00Z";
 describe("DORMLY student prototype rules", () => {
-  it("supports the specified six complaint categories", () => {
+  it("supports the specified complaint categories", () => {
     expect([...complaintCategories]).toEqual([
-      "Cleanliness",
-      "Water Supply",
-      "Electricity",
-      "Wi-Fi",
-      "Security",
-      "Other",
+      "Food and Mess",
+      "Hostel Cleanliness",
+      "Warden / Staff Behaviour",
+      "Security and Safety",
+      "Noise and Disturbance",
+      "Hostel Rules and Administration",
+      "Wi-Fi and Internet",
+      "Other Complaints",
     ]);
   });
   it("supports every specified tracking status", () => {
@@ -48,12 +51,42 @@ describe("DORMLY student prototype rules", () => {
   });
   it("supports the specified maintenance categories", () => {
     expect([...maintenanceCategories]).toEqual([
-      "Electrical",
-      "Plumbing",
-      "Furniture",
-      "Wi-Fi",
-      "Other",
+      "Electrical Issues",
+      "Plumbing and Water Supply",
+      "Furniture Repairs",
+      "Door and Window Repairs",
+      "Bathroom Repairs",
+      "Air Conditioning and Fans",
+      "Washing Machine Issues",
+      "Other Repairs",
     ]);
+  });
+  it("saves new category options while preserving historical record categories unchanged", () => {
+    const initial = initialStudentData();
+    const withComplaint = addComplaint(
+      initial,
+      {
+        title: "Mess dinner quality",
+        category: "Food and Mess",
+        description: "Food served cold.",
+        anonymous: false,
+      },
+      now,
+    );
+    const withBoth = addMaintenance(
+      withComplaint,
+      { category: "Door and Window Repairs", description: "Latch loose." },
+      now,
+    );
+    expect(withBoth.complaints[0]?.category).toBe("Food and Mess");
+    expect(withBoth.maintenance[0]?.category).toBe("Door and Window Repairs");
+    expect(withBoth.complaints.find((c) => c.id === "CMP-1001")?.category).toBe("Other");
+    expect(withBoth.maintenance.find((m) => m.id === "MNT-1001")?.category).toBe("Plumbing");
+    const restored = parsePrototypeData(JSON.stringify(withBoth));
+    expect(restored?.complaints[0]?.category).toBe("Food and Mess");
+    expect(restored?.maintenance[0]?.category).toBe("Door and Window Repairs");
+    expect(restored?.complaints.find((c) => c.id === "CMP-1001")?.category).toBe("Other");
+    expect(restored?.maintenance.find((m) => m.id === "MNT-1001")?.category).toBe("Plumbing");
   });
   it("submits a complaint with a unique ID, Submitted status, and timeline", () => {
     const data = addComplaint(

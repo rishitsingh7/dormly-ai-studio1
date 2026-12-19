@@ -73,7 +73,10 @@ export function ComplaintForm() {
         >
           <div className="form-intro">
             <h2>Complaint details</h2>
-            <p>Fields marked with * are required so the warden can act on your concern quickly.</p>
+            <p>
+              Fields marked with * are required. Choose a category for hostel-life, service, or
+              administrative concerns so the warden can act quickly.
+            </p>
           </div>
           <label htmlFor="complaint-title">
             Complaint title
