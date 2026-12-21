@@ -107,12 +107,12 @@ describe("DORMLY student prototype rules", () => {
     ).complaints[0];
     if (!c) throw new Error("Complaint missing");
     expect(complaintIdentity(c, "student")).toBe("Anonymous student");
-    expect(complaintIdentity(c, "warden")).toBe("Rishit Singh");
+    expect(complaintIdentity(c, "warden")).toBe("STUDENT");
   });
   it("shows named student identity on named complaints", () => {
     const c = own(initialStudentData()).complaints[0];
     if (!c) throw new Error("Complaint missing");
-    expect(complaintIdentity(c, "student")).toBe("Rishit Singh");
+    expect(complaintIdentity(c, "student")).toBe("STUDENT");
   });
   it("adds escalation status and an update without modifying resolved complaints", () => {
     const data = escalateComplaint(initialStudentData(), "CMP-1006", now);
@@ -186,7 +186,7 @@ describe("DORMLY shared admin and student records", () => {
     const c = data.complaints.find((item) => item.title === "Private issue");
     if (!c) throw new Error("Complaint missing");
     expect(c.anonymous).toBe(true);
-    expect(complaintIdentity(c, "warden")).toBe("Rishit Singh");
+    expect(complaintIdentity(c, "warden")).toBe("STUDENT");
     expect(adminCounts(data).total).toBe(9);
   });
   it("keeps other students' records out of the student's own view", () => {
@@ -340,11 +340,15 @@ describe("DORMLY shared admin and student records", () => {
     );
   });
   it("uses the updated student profile details and College Hostel name across records", () => {
+    expect(student.name).toBe("STUDENT");
     expect(student.year).toBe("1st Year");
     expect(student.course).toBe("B.E. in Computer Science and Business Systems (CSBS)");
     expect(student.hostel).toBe("College Hostel");
+    expect(student.warden).toBe("Mr. Arjun Mehta");
+    expect(admin.name).toBe("Mr. Arjun Mehta");
     expect(admin.hostel).toBe("College Hostel");
     expect(demoStudents.every((s) => s.hostel === "College Hostel")).toBe(true);
+    expect(demoStudents.every((s) => s.warden === "Mr. Arjun Mehta")).toBe(true);
   });
   it("builds a chronological maintenance timeline and hides other students' maintenance requests", () => {
     const mine = own(initialStudentData());

@@ -9,14 +9,14 @@ export type DemoStudent = {
   warden: string;
 };
 export const student: DemoStudent = {
-  name: "Rishit Singh",
+  name: "STUDENT",
   email: "student@dormly.com",
   studentId: "STU-2026-1042",
   room: "B-204",
   hostel: "College Hostel",
   course: "B.E. in Computer Science and Business Systems (CSBS)",
   year: "1st Year",
-  warden: "Dr. Meera Sharma",
+  warden: "Mr. Arjun Mehta",
 };
 // Demonstration students only: no accounts exist for them and only `student` can log in.
 export const demoStudents: DemoStudent[] = [
@@ -29,7 +29,7 @@ export const demoStudents: DemoStudent[] = [
     hostel: "College Hostel",
     course: "B.Sc · Physics",
     year: "Second year",
-    warden: "Dr. Meera Sharma",
+    warden: "Mr. Arjun Mehta",
   },
   {
     name: "Karan Mehta",
@@ -39,7 +39,7 @@ export const demoStudents: DemoStudent[] = [
     hostel: "College Hostel",
     course: "B.Com · Accounting",
     year: "First year",
-    warden: "Dr. Meera Sharma",
+    warden: "Mr. Arjun Mehta",
   },
   {
     name: "Priya Nair",
@@ -49,7 +49,7 @@ export const demoStudents: DemoStudent[] = [
     hostel: "College Hostel",
     course: "B.Tech · Electronics",
     year: "Fourth year",
-    warden: "Dr. Meera Sharma",
+    warden: "Mr. Arjun Mehta",
   },
   {
     name: "Arjun Patel",
@@ -59,7 +59,7 @@ export const demoStudents: DemoStudent[] = [
     hostel: "College Hostel",
     course: "BBA · Marketing",
     year: "Second year",
-    warden: "Dr. Meera Sharma",
+    warden: "Mr. Arjun Mehta",
   },
   {
     name: "Sneha Reddy",
@@ -69,14 +69,14 @@ export const demoStudents: DemoStudent[] = [
     hostel: "College Hostel",
     course: "B.A · Economics",
     year: "Third year",
-    warden: "Dr. Meera Sharma",
+    warden: "Mr. Arjun Mehta",
   },
 ];
 export function findStudent(studentId: string) {
   return demoStudents.find((s) => s.studentId === studentId);
 }
 export const admin = {
-  name: "Dr. Meera Sharma",
+  name: "Mr. Arjun Mehta",
   email: "admin@dormly.com",
   staffId: "WRD-2026-001",
   role: "Chief Warden",
