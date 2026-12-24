@@ -32,7 +32,7 @@ export function AdminHome() {
       to: "/admin-dashboard/complaints",
     },
     {
-      title: "Pending complaints",
+      title: "Active complaints",
       value: counts.pending,
       icon: Clock3,
       tone: "bg-gold text-gold-foreground",

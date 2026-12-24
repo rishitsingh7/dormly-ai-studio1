@@ -6,7 +6,9 @@ import { usePrototypeData } from "@/components/dormly/prototype-store";
 import { PageHeading, StatusBadge } from "@/components/student/common";
 import { ManagePanel } from "./manage-panel";
 import {
+  adminCounts,
   complaintIdentity,
+  filterComplaints,
   findStudent,
   formatDate,
   formatTime,
@@ -14,6 +16,7 @@ import {
   statuses,
   type AdminChange,
   type Complaint,
+  type ComplaintFilter,
 } from "@/lib/student-data";
 const eyebrow = "DORMLY · ADMIN / WARDEN";
 function AnonymousTag() {
@@ -31,28 +34,41 @@ function useManageComplaint() {
 export function AdminComplaints() {
   const { data } = usePrototypeData();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All");
-  const filtered = data.complaints.filter(
-    (c) =>
-      (status === "All" || c.status === status) &&
-      `${c.id} ${c.title} ${c.studentName} ${c.category}`
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-  );
+  const [status, setStatus] = useState<ComplaintFilter>("Active");
+  const counts = adminCounts(data);
+  const filtered = filterComplaints(data.complaints, status, search, true);
   return (
     <main>
       <PageHeading
         eyebrow={eyebrow}
         title="Complaint management"
-        description="Every complaint students have submitted, with who raised it and where it stands."
+        description="Active complaints appear by default. Resolved complaints move to Resolved history so you can reference or reopen them anytime."
       />
-      <div className="mb-6 flex flex-wrap gap-3">
+      <div className="mb-6 flex flex-wrap items-center gap-3">
+        <Button
+          type="button"
+          variant={status === "Active" ? "role" : "outline"}
+          size="sm"
+          aria-pressed={status === "Active"}
+          onClick={() => setStatus("Active")}
+        >
+          Active ({counts.pending})
+        </Button>
+        <Button
+          type="button"
+          variant={status === "Resolved" ? "role" : "outline"}
+          size="sm"
+          aria-pressed={status === "Resolved"}
+          onClick={() => setStatus("Resolved")}
+        >
+          Resolved history ({counts.resolved})
+        </Button>
         <div className="relative">
           <Search size={17} className="absolute left-3 top-3.5 text-muted-foreground" />
           <input
             className="auth-input pl-10"
             aria-label="Search complaints"
-            placeholder="Search title, ID or student"
+            placeholder="Search title, ID, student or category"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -61,12 +77,18 @@ export function AdminComplaints() {
           aria-label="Filter complaint status"
           className="auth-input w-auto"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => setStatus(e.target.value as ComplaintFilter)}
         >
-          <option>All</option>
-          {statuses.map((s) => (
-            <option key={s}>{s}</option>
-          ))}
+          <option value="Active">Active</option>
+          <option value="Resolved">Resolved history</option>
+          <option value="All">All</option>
+          {statuses
+            .filter((s) => s !== "Resolved")
+            .map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
         </select>
       </div>
       <div className="table-container overflow-x-auto rounded-lg border border-border bg-card">
@@ -148,12 +170,17 @@ export function AdminComplaints() {
         {filtered.length === 0 && (
           <p className="empty-state border-0">
             <Search />
-            No complaints match your search or selected status.
+            {status === "Active" && !search.trim()
+              ? "No active complaints right now. Switch to Resolved history to review past complaints."
+              : status === "Resolved" && !search.trim()
+                ? "No resolved complaints in history yet."
+                : "No complaints match your search or selected status."}
           </p>
         )}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        {filtered.length} of {data.complaints.length} complaints · Shared with the student demo
+        {filtered.length} of {data.complaints.length} complaints ({counts.pending} active ·{" "}
+        {counts.resolved} resolved) · Shared with the student demo
       </p>
     </main>
   );

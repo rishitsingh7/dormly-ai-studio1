@@ -375,19 +375,47 @@ export function ownRecords(state: StudentState, studentId: string): StudentState
 export function complaintIdentity(complaint: Complaint, viewer: "student" | "warden") {
   return complaint.anonymous && viewer === "student" ? "Anonymous student" : complaint.studentName;
 }
+export type ComplaintFilter = "Active" | "Resolved" | "All" | Status;
+export function isActiveComplaint(complaint: Pick<Complaint, "status">) {
+  return complaint.status !== "Resolved";
+}
+export function filterComplaints(
+  complaints: readonly Complaint[],
+  filter: ComplaintFilter,
+  query = "",
+  includeStudentFields = false,
+) {
+  const needle = query.trim().toLowerCase();
+  return complaints.filter((c) => {
+    const matchesStatus =
+      filter === "All" ? true : filter === "Active" ? isActiveComplaint(c) : c.status === filter;
+    if (!matchesStatus) return false;
+    if (!needle) return true;
+    const haystack = includeStudentFields
+      ? `${c.id} ${c.title} ${c.studentName} ${c.category}`
+      : `${c.id} ${c.title} ${c.category}`;
+    return haystack.toLowerCase().includes(needle);
+  });
+}
 export function dashboardCounts(state: StudentState) {
+  const total = state.complaints.length;
+  const resolved = state.complaints.filter((c) => c.status === "Resolved").length;
+  const pending = state.complaints.filter(isActiveComplaint).length;
   return {
-    total: state.complaints.length,
-    pending: state.complaints.filter((c) => c.status !== "Resolved").length,
-    resolved: state.complaints.filter((c) => c.status === "Resolved").length,
+    total,
+    pending,
+    resolved,
     laundry: state.laundry.filter((l) => !l.collected).length,
   };
 }
 export function adminCounts(state: StudentState) {
+  const total = state.complaints.length;
+  const resolved = state.complaints.filter((c) => c.status === "Resolved").length;
+  const pending = state.complaints.filter(isActiveComplaint).length;
   return {
-    total: state.complaints.length,
-    pending: state.complaints.filter((c) => c.status !== "Resolved").length,
-    resolved: state.complaints.filter((c) => c.status === "Resolved").length,
+    total,
+    pending,
+    resolved,
     escalated: state.complaints.filter((c) => c.status === "Escalated").length,
     pendingMaintenance: state.maintenance.filter((m) => m.status !== "Resolved").length,
     activeLaundry: state.laundry.filter((l) => !l.collected).length,

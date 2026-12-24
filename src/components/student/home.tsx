@@ -14,6 +14,7 @@ import { useStudentData } from "./store";
 import { StatusBadge } from "./common";
 import {
   dashboardCounts,
+  isActiveComplaint,
   student,
   formatDate,
   formatTime,
@@ -23,6 +24,7 @@ import lounge from "@/assets/lounge.png.asset.json";
 export function StudentHome() {
   const { data } = useStudentData();
   const counts = dashboardCounts(data);
+  const activeComplaints = data.complaints.filter(isActiveComplaint);
   const activities = recentActivity(data, 5, "student");
   return (
     <main>
@@ -68,7 +70,7 @@ export function StudentHome() {
             tone: "bg-blue text-blue-foreground",
           },
           {
-            title: "Pending complaints",
+            title: "Active complaints",
             value: counts.pending,
             icon: Clock3,
             tone: "bg-gold text-gold-foreground",
@@ -142,7 +144,7 @@ export function StudentHome() {
       <div className="grid gap-8 xl:grid-cols-[1.4fr_1fr]">
         <section>
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold">Recent complaints</h2>
+            <h2 className="text-lg font-bold">Recent active complaints</h2>
             <Link
               to="/student-dashboard/track-complaints"
               className="text-xs font-semibold text-primary"
@@ -151,7 +153,7 @@ export function StudentHome() {
             </Link>
           </div>
           <div className="record-list divide-y divide-border border border-border bg-card">
-            {data.complaints.slice(0, 3).map((c) => (
+            {activeComplaints.slice(0, 3).map((c) => (
               <Link
                 key={c.id}
                 to="/student-dashboard/complaint/$id"
@@ -167,10 +169,12 @@ export function StudentHome() {
                 <StatusBadge status={c.status} />
               </Link>
             ))}
-            {data.complaints.length === 0 && (
+            {activeComplaints.length === 0 && (
               <p className="empty-state border-0">
                 <MessageSquareText />
-                No complaints submitted yet.
+                {data.complaints.length === 0
+                  ? "No complaints submitted yet."
+                  : "No active complaints right now. Check Track Complaints for resolved history."}
               </p>
             )}
           </div>

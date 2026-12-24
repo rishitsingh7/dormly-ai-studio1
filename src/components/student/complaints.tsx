@@ -16,11 +16,14 @@ import {
   addComplaint,
   complaintCategories,
   complaintIdentity,
+  dashboardCounts,
   escalateComplaint,
+  filterComplaints,
   formatDate,
   formatTime,
   statuses,
   type Attachment,
+  type ComplaintFilter,
 } from "@/lib/student-data";
 export function ComplaintForm() {
   const { setData, ready } = useStudentData();
@@ -187,26 +190,41 @@ export function ComplaintForm() {
 export function TrackComplaints() {
   const { data } = useStudentData();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("All");
-  const filtered = data.complaints.filter(
-    (c) =>
-      (status === "All" || c.status === status) &&
-      `${c.id} ${c.title}`.toLowerCase().includes(search.toLowerCase()),
-  );
+  const [status, setStatus] = useState<ComplaintFilter>("Active");
+  const counts = dashboardCounts(data);
+  const filtered = filterComplaints(data.complaints, status, search);
   return (
     <main>
       <PageHeading
         title="Track complaints"
-        description="From your first report to the final resolution, stay in the loop."
+        description="Active complaints appear by default. Switch to Resolved history anytime to review completed records and warden updates."
       />
       <div className="mb-6 flex flex-wrap justify-between gap-4">
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant={status === "Active" ? "role" : "outline"}
+            size="sm"
+            aria-pressed={status === "Active"}
+            onClick={() => setStatus("Active")}
+          >
+            Active ({counts.pending})
+          </Button>
+          <Button
+            type="button"
+            variant={status === "Resolved" ? "role" : "outline"}
+            size="sm"
+            aria-pressed={status === "Resolved"}
+            onClick={() => setStatus("Resolved")}
+          >
+            Resolved history ({counts.resolved})
+          </Button>
           <div className="relative">
             <Search size={17} className="absolute left-3 top-3.5 text-muted-foreground" />
             <input
               className="auth-input pl-10"
               aria-label="Search complaints"
-              placeholder="Search title or ID"
+              placeholder="Search title, ID or category"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -215,12 +233,18 @@ export function TrackComplaints() {
             aria-label="Filter complaint status"
             className="auth-input w-auto"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => setStatus(e.target.value as ComplaintFilter)}
           >
-            <option>All</option>
-            {statuses.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
+            <option value="Active">Active</option>
+            <option value="Resolved">Resolved history</option>
+            <option value="All">All</option>
+            {statuses
+              .filter((s) => s !== "Resolved")
+              .map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
           </select>
         </div>
         <Button asChild>
@@ -280,13 +304,17 @@ export function TrackComplaints() {
         {filtered.length === 0 && (
           <p className="empty-state border-0">
             <Search />
-            No complaints match your search or selected status.
+            {status === "Active" && !search.trim()
+              ? "No active complaints right now. Switch to Resolved history to review past complaints."
+              : status === "Resolved" && !search.trim()
+                ? "No resolved complaints in your history yet."
+                : "No complaints match your search or selected status."}
           </p>
         )}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        {filtered.length} of {data.complaints.length} complaints · Demo records and your workspace
-        submissions
+        {filtered.length} of {data.complaints.length} complaints ({counts.pending} active ·{" "}
+        {counts.resolved} resolved) · Demo records and your workspace submissions
       </p>
     </main>
   );

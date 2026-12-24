@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { parsePrototypeData } from "./prototype-storage";
+import {
+  PROTOTYPE_STORAGE_KEY,
+  parsePrototypeData,
+  restorePrototypeData,
+  savePrototypeData,
+} from "./prototype-storage";
 import {
   addComplaint,
   addLaundry,
@@ -9,7 +14,9 @@ import {
   complaintIdentity,
   dashboardCounts,
   escalateComplaint,
+  filterComplaints,
   initialStudentData,
+  isActiveComplaint,
   machineAvailable,
   maintenanceCategories,
   statuses,
@@ -381,5 +388,145 @@ describe("DORMLY shared admin and student records", () => {
     ]);
     expect(timeline[0]?.text).toBe("Maintenance request submitted.");
     expect(timeline.at(-1)?.text).toBe("Warden remark: Parts ordered.");
+  });
+  it("moves resolved complaints out of active lists into history and updates both dashboard counts dynamically", () => {
+    const initial = initialStudentData();
+    const initialStudent = dashboardCounts(own(initial));
+    const initialAdmin = adminCounts(initial);
+
+    // Baseline invariant: Total = Active (pending) + Resolved.
+    expect(initialStudent.total).toBe(initialStudent.pending + initialStudent.resolved);
+    expect(initialAdmin.total).toBe(initialAdmin.pending + initialAdmin.resolved);
+    expect(initialStudent.total).toBe(6);
+    expect(initialAdmin.total).toBe(8);
+
+    // 1. Submitting a new complaint increases total and active counts; maintenance/laundry do not.
+    let state = addComplaint(
+      initial,
+      {
+        title: "Hallway light flickering",
+        category: "Other Complaints",
+        description: "Near room B-204.",
+        anonymous: false,
+      },
+      now,
+    );
+    state = addMaintenance(
+      state,
+      { category: "Electrical Issues", description: "Fan knob broken." },
+      now,
+    );
+    state = addLaundry(state, 1, now);
+    expect(dashboardCounts(own(state))).toMatchObject({
+      total: initialStudent.total + 1,
+      pending: initialStudent.pending + 1,
+      resolved: initialStudent.resolved,
+    });
+    expect(adminCounts(state)).toMatchObject({
+      total: initialAdmin.total + 1,
+      pending: initialAdmin.pending + 1,
+      resolved: initialAdmin.resolved,
+    });
+
+    // 2. Resolving a complaint decreases active, increases resolved, and keeps total unchanged.
+    const resolvedState = manageComplaint(
+      state,
+      "CMP-1009",
+      { status: "Resolved", message: "Bulb replaced by electrician." },
+      "2026-12-10T14:00:00Z",
+    );
+    const afterResolveStudent = dashboardCounts(own(resolvedState));
+    const afterResolveAdmin = adminCounts(resolvedState);
+    expect(afterResolveStudent).toMatchObject({
+      total: initialStudent.total + 1,
+      pending: initialStudent.pending,
+      resolved: initialStudent.resolved + 1,
+    });
+    expect(afterResolveAdmin).toMatchObject({
+      total: initialAdmin.total + 1,
+      pending: initialAdmin.pending,
+      resolved: initialAdmin.resolved + 1,
+    });
+    expect(afterResolveStudent.total).toBe(
+      afterResolveStudent.pending + afterResolveStudent.resolved,
+    );
+    expect(afterResolveAdmin.total).toBe(afterResolveAdmin.pending + afterResolveAdmin.resolved);
+
+    // 3. Resolved complaints leave active lists; escalated complaints stay in active lists.
+    const studentActive = filterComplaints(own(resolvedState).complaints, "Active");
+    const adminActive = filterComplaints(resolvedState.complaints, "Active");
+    expect(studentActive.some((c) => c.id === "CMP-1009")).toBe(false);
+    expect(adminActive.some((c) => c.id === "CMP-1009")).toBe(false);
+    expect(studentActive.every(isActiveComplaint)).toBe(true);
+    expect(adminActive.every(isActiveComplaint)).toBe(true);
+    expect(adminActive.some((c) => c.status === "Escalated")).toBe(true);
+
+    // 4. Resolved complaints remain in history with complete timeline and resolution remarks.
+    const studentHistory = filterComplaints(own(resolvedState).complaints, "Resolved");
+    const adminHistory = filterComplaints(resolvedState.complaints, "Resolved");
+    const resolvedRecord = studentHistory.find((c) => c.id === "CMP-1009");
+    expect(resolvedRecord?.updates.at(-1)?.text).toBe(
+      "Warden response: Bulb replaced by electrician.",
+    );
+    expect(adminHistory.some((c) => c.id === "CMP-1009")).toBe(true);
+
+    // 5. Reopening a resolved complaint moves it back to active and updates counts.
+    const reopenedState = manageComplaint(
+      resolvedState,
+      "CMP-1009",
+      { status: "In Progress", message: "Flickering returned." },
+      "2026-12-10T15:00:00Z",
+    );
+    expect(dashboardCounts(own(reopenedState))).toMatchObject({
+      total: initialStudent.total + 1,
+      pending: initialStudent.pending + 1,
+      resolved: initialStudent.resolved,
+    });
+    expect(adminCounts(reopenedState)).toMatchObject({
+      total: initialAdmin.total + 1,
+      pending: initialAdmin.pending + 1,
+      resolved: initialAdmin.resolved,
+    });
+    expect(
+      filterComplaints(own(reopenedState).complaints, "Active").some((c) => c.id === "CMP-1009"),
+    ).toBe(true);
+    expect(
+      filterComplaints(reopenedState.complaints, "Resolved").some((c) => c.id === "CMP-1009"),
+    ).toBe(false);
+
+    // 6. Existing localStorage records remain compatible with resolved/active filtering and counts.
+    const saved = new Map<string, string>();
+    const store = {
+      getItem: (key: string) => saved.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        saved.set(key, value);
+      },
+    };
+    expect(savePrototypeData(store, resolvedState)).toBe("");
+    const restored = restorePrototypeData(store).data;
+    expect(restored.complaints.find((c) => c.id === "CMP-1009")?.status).toBe("Resolved");
+    expect(dashboardCounts(own(restored))).toEqual(afterResolveStudent);
+    expect(adminCounts(restored)).toEqual(afterResolveAdmin);
+
+    // 7. Resetting demo data recalculates all statistics cleanly.
+    expect(savePrototypeData(store, initialStudentData())).toBe("");
+    expect(saved.get(PROTOTYPE_STORAGE_KEY)).toBeDefined();
+    const afterReset = restorePrototypeData(store).data;
+    expect(dashboardCounts(own(afterReset))).toEqual(initialStudent);
+    expect(adminCounts(afterReset)).toEqual(initialAdmin);
+  });
+  it("scopes complaint filtering and statistics separately for Student vs Admin", () => {
+    const state = manageComplaint(
+      initialStudentData(),
+      "CMP-1008", // Belongs to another student (Ananya Verma)
+      { status: "Resolved", message: "Tap fixed." },
+      now,
+    );
+    // Resolving another student's complaint affects Admin counts only, not the logged-in student's.
+    expect(dashboardCounts(own(state))).toMatchObject({ total: 6, pending: 5, resolved: 1 });
+    expect(adminCounts(state)).toMatchObject({ total: 8, pending: 6, resolved: 2 });
+    expect(filterComplaints(own(state).complaints, "All", "CMP-1008")).toHaveLength(0);
+    expect(filterComplaints(state.complaints, "Resolved", "CMP-1008", true)).toHaveLength(1);
+    expect(filterComplaints(state.complaints, "Active", "Ananya", true)).toHaveLength(0);
   });
 });
