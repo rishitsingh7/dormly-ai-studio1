@@ -6,12 +6,15 @@ import { useStudentData } from "./store";
 import {
   addLaundry,
   collectLaundry,
+  laundryMachines,
   machineAvailable,
+  student,
+  visibleLaundrySessions,
   formatDate,
   formatTime,
 } from "@/lib/student-data";
 export function LaundryPage() {
-  const { data, all, setData } = useStudentData();
+  const { all, setData } = useStudentData();
   const [selected, setSelected] = useState<number>();
   const [message, setMessage] = useState("");
   const [now, setNow] = useState<Date>();
@@ -20,6 +23,8 @@ export function LaundryPage() {
     const timer = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
+  const sessions = visibleLaundrySessions(all, student.studentId);
+  const activeCount = all.laundry.filter((l) => !l.collected).length;
   return (
     <main>
       <PageHeading
@@ -34,7 +39,7 @@ export function LaundryPage() {
       <section>
         <h2 className="mb-4 text-lg font-bold">Choose a washing machine</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((machine) => {
+          {laundryMachines.map((machine) => {
             const available = machineAvailable(all, machine);
             const session = all.laundry.find((l) => l.machine === machine && !l.collected);
             return (
@@ -105,15 +110,19 @@ export function LaundryPage() {
         )}
       </section>
       <section className="mt-10">
-        <h2 className="mb-4 text-lg font-bold">Your laundry sessions</h2>
+        <h2 className="mb-4 text-lg font-bold">
+          Laundry sessions{" "}
+          <span className="text-sm font-normal text-muted-foreground">· {activeCount} active</span>
+        </h2>
         <div className="space-y-4">
-          {data.laundry.length === 0 && (
+          {sessions.length === 0 && (
             <p className="empty-state">
               <WashingMachine />
-              You have no laundry sessions yet. Select an available machine above to get started.
+              No laundry sessions yet. Select an available machine above to get started.
             </p>
           )}
-          {data.laundry.map((l) => {
+          {sessions.map((l) => {
+            const isOwn = l.studentId === student.studentId;
             const ready = Boolean(now && now >= new Date(l.end));
             return (
               <article key={l.id} className="rounded-lg border border-border bg-card p-5">
@@ -130,11 +139,12 @@ export function LaundryPage() {
                   </span>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-xs text-muted-foreground">
+                  <span>{isOwn ? "Your reservation" : "Reserved by another resident"}</span>
                   <span>{formatDate(l.start)}</span>
                   <span>Started: {formatTime(l.start)}</span>
                   <span>Expected completion: {formatTime(l.end)}</span>
                 </div>
-                {!l.collected && (
+                {isOwn && !l.collected && (
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
                     <label className="flex items-center gap-2 text-xs">
                       <input
@@ -165,11 +175,18 @@ export function LaundryPage() {
                     </Button>
                   </div>
                 )}
-                {!l.collected && l.reminder && (
+                {isOwn && !l.collected && l.reminder && (
                   <p className="mt-4 text-xs leading-6 text-muted-foreground">
                     {ready
                       ? "Reminder: your laundry is ready. Collect it to free the machine."
                       : "A collection reminder will appear here when the expected cycle ends."}
+                  </p>
+                )}
+                {!isOwn && (
+                  <p className="mt-4 text-xs leading-6 text-muted-foreground">
+                    {ready
+                      ? "Waiting for collection. This machine will become available once collected."
+                      : "Currently in use by another resident. This machine will become available once collected."}
                   </p>
                 )}
               </article>

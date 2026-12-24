@@ -7,6 +7,7 @@ import {
   findStudent,
   formatDate,
   formatTime,
+  laundryMachines,
   machineAvailable,
   setLaundryCollected,
 } from "@/lib/student-data";
@@ -53,7 +54,7 @@ export function AdminLaundry() {
         description="Who is using which machine, when each cycle ends, and what is waiting to be collected."
       />
       <section aria-label="Machines" className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[1, 2, 3, 4].map((machine) => {
+        {laundryMachines.map((machine) => {
           const session = active.find((l) => l.machine === machine);
           return (
             <article key={machine} className="rounded-lg border border-border bg-card p-5">

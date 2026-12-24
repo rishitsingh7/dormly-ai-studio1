@@ -421,8 +421,19 @@ export function adminCounts(state: StudentState) {
     activeLaundry: state.laundry.filter((l) => !l.collected).length,
   };
 }
+export const laundryMachines = [1, 2, 3, 4] as const;
 export function machineAvailable(state: StudentState, machine: number) {
   return !state.laundry.some((l) => l.machine === machine && !l.collected);
+}
+// Shows all of the student's own sessions (active + collected) plus active reservations
+// held by other residents, so every Reserved machine card has a matching session entry.
+export function visibleLaundrySessions(state: StudentState, studentId: string): Laundry[] {
+  return state.laundry
+    .filter((l) => l.studentId === studentId || !l.collected)
+    .sort((a, b) => {
+      if (a.collected !== b.collected) return a.collected ? 1 : -1;
+      return a.machine - b.machine || new Date(b.start).getTime() - new Date(a.start).getTime();
+    });
 }
 function nextRecordId(prefix: string, records: readonly { id: string }[], start = 1001) {
   const pattern = new RegExp(`^${prefix}-(\\d+)$`);
@@ -489,7 +500,11 @@ export function escalateComplaint(
   };
 }
 export function addLaundry(state: StudentState, machine: number, now: string): StudentState {
-  if (![1, 2, 3, 4].includes(machine) || !machineAvailable(state, machine)) return state;
+  if (
+    !(laundryMachines as readonly number[]).includes(machine) ||
+    !machineAvailable(state, machine)
+  )
+    return state;
   const booking: Laundry = {
     id: nextRecordId("LND", state.laundry),
     machine,

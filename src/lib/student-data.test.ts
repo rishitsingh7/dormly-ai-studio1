@@ -17,6 +17,7 @@ import {
   filterComplaints,
   initialStudentData,
   isActiveComplaint,
+  laundryMachines,
   machineAvailable,
   maintenanceCategories,
   statuses,
@@ -30,6 +31,7 @@ import {
   recentActivity,
   setLaundryCollected,
   student,
+  visibleLaundrySessions,
 } from "./student-data";
 const own = (state: ReturnType<typeof initialStudentData>) => ownRecords(state, student.studentId);
 const now = "2026-12-10T12:00:00Z";
@@ -528,5 +530,69 @@ describe("DORMLY shared admin and student records", () => {
     expect(filterComplaints(own(state).complaints, "All", "CMP-1008")).toHaveLength(0);
     expect(filterComplaints(state.complaints, "Resolved", "CMP-1008", true)).toHaveLength(1);
     expect(filterComplaints(state.complaints, "Active", "Ananya", true)).toHaveLength(0);
+  });
+  it("shows Machine 4 and every reserved machine in student laundry sessions while preserving privacy and sync", () => {
+    const initial = initialStudentData();
+
+    // Baseline: Machine 2 (own) and Machine 4 (another resident) are both Reserved and listed.
+    expect(laundryMachines).toEqual([1, 2, 3, 4]);
+    expect(machineAvailable(initial, 4)).toBe(false);
+    const baselineSessions = visibleLaundrySessions(initial, student.studentId);
+    expect(baselineSessions.map((l) => l.machine)).toEqual([2, 4]);
+    expect(baselineSessions.find((l) => l.id === "LND-1002")).toMatchObject({
+      machine: 4,
+      collected: false,
+    });
+    // ownRecords still keeps other students' laundry records private.
+    expect(own(initial).laundry.map((l) => l.id)).toEqual(["LND-1001"]);
+
+    // Booking Machines 1 and 3 shows all four active machines consistently in order.
+    const withOne = addLaundry(initial, 1, now);
+    const allFour = addLaundry(withOne, 3, now);
+    expect(visibleLaundrySessions(allFour, student.studentId).map((l) => l.machine)).toEqual([
+      1, 2, 3, 4,
+    ]);
+    expect(laundryMachines.every((m) => !machineAvailable(allFour, m))).toBe(true);
+
+    // Admin marks Machine 4 collected -> becomes Available and leaves student sessions view.
+    const machine4Collected = setLaundryCollected(
+      allFour,
+      "LND-1002",
+      true,
+      "2026-12-10T13:00:00Z",
+    );
+    expect(machineAvailable(machine4Collected, 4)).toBe(true);
+    expect(
+      visibleLaundrySessions(machine4Collected, student.studentId).map((l) => l.machine),
+    ).toEqual([1, 2, 3]);
+
+    // Admin reopens Machine 4 -> becomes Reserved again and reappears in student sessions view.
+    const reopened = setLaundryCollected(
+      machine4Collected,
+      "LND-1002",
+      false,
+      "2026-12-10T13:05:00Z",
+    );
+    expect(machineAvailable(reopened, 4)).toBe(false);
+    expect(visibleLaundrySessions(reopened, student.studentId).map((l) => l.machine)).toEqual([
+      1, 2, 3, 4,
+    ]);
+
+    // Student collecting their own Machine 2 frees Machine 2 while keeping it in their own history.
+    const ownCollected = collectLaundry(reopened, "LND-1001", "2026-12-10T13:10:00Z");
+    expect(machineAvailable(ownCollected, 2)).toBe(true);
+    const afterOwnCollect = visibleLaundrySessions(ownCollected, student.studentId);
+    expect(afterOwnCollect.slice(0, 3).map((l) => l.machine)).toEqual([1, 3, 4]);
+    expect(afterOwnCollect.at(-1)).toMatchObject({ id: "LND-1001", machine: 2, collected: true });
+
+    // Removing/cancelling an active reservation frees Machine 4 and removes it from the list.
+    const cancelled = {
+      ...ownCollected,
+      laundry: ownCollected.laundry.filter((l) => l.id !== "LND-1002"),
+    };
+    expect(machineAvailable(cancelled, 4)).toBe(true);
+    expect(visibleLaundrySessions(cancelled, student.studentId).some((l) => l.machine === 4)).toBe(
+      false,
+    );
   });
 });
